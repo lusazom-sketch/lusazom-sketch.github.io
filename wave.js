@@ -1,18 +1,34 @@
 // ============================================================
-// Procedural Klein-Blue Organic Serif Matrix Field
-// 古典衬线体大小写+数字混合 · 非周期域扭曲(Domain Warping)流体波浪场
+// Procedural Klein-Blue Fine Ocean Wave × Syntax Wake Field
+// 古典衬线体细腻海浪：短波多浪群 + 蕾丝碎沫浪花 + 悬停微涟漪 + 移动航迹
+// + 汇编 / Python / Java / Rust / C / C++ / C# 短代码段自然编织
 // ============================================================
 (function () {
-  // 大小写与数字自然混排，按墨量轻重分层
-  const GLYPH_TIERS = [
-    [".", "·", ":", ";", ",", "'"],
-    ["-", "~", "/", "i", "l", "r", "t", ":", "·"],
-    ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "c", "e", "n", "s", "x"],
-    ["a", "b", "d", "e", "f", "g", "h", "k", "m", "n", "r", "v", "x", "y", "0", "3", "5", "7", "9", "A", "C", "E", "N", "S"],
-    ["A", "C", "E", "F", "H", "K", "M", "N", "R", "S", "V", "X", "a", "e", "f", "m", "0", "2", "4", "6", "8", "="]
+  // 波谷轻符号
+  const VALLEY_GLYPHS = [".", "·", ":", ";", ",", "'", "-", "~", "/"];
+  // 浪身随机混合字符
+  const BODY_GLYPHS = [
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+    "a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "m", "n", "r", "s", "t", "v", "x", "y",
+    "A", "C", "E", "F", "H", "K", "M", "N", "R", "S", "V", "X"
   ];
 
-  // 轻量级 2D 光滑伪随机噪声（用于打破周期规律、制造有机随机拉伸）
+  // 真实多语言极简短代码段（Assembly / Python / Java / Rust / C / C++ / C#）
+  const CODE_SNIPPETS = [
+    // Assembly
+    "mov rax, rdi", "xor eax, eax", "push rbp", "lea rcx, [rip]", "jmp .wake", "syscall", "ret 0",
+    // Python
+    "def wave(t):", "yield from", "lambda x: x", "async def", "for i in seq:", "return None",
+    // Rust
+    "fn main()", "let mut p", "match opt", "Some(val)", "&mut self", "impl Trait", "Ok(())",
+    // C / C++
+    "void *ptr", "struct node", "std::move", "template<T>", "nullptr", "sizeof(u8)", "const auto&",
+    // Java
+    "public void", "final int", "extends Base", "new Stream()", "implements", "throws IO",
+    // C#
+    "async Task", "var res =", "using System", "sealed class", "yield return", "=> default"
+  ];
+
   function hash2(ix, iy) {
     const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
     return n - Math.floor(n);
@@ -32,9 +48,80 @@
     return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
   }
 
-  // 双层 fBm 噪声：输出 [-1, 1]
   function fbm(x, y) {
     return (noise2(x, y) * 0.68 + noise2(x * 2.13 + 5.2, y * 2.13 + 1.3) * 0.32) * 2 - 1;
+  }
+
+  // 黄金夹角（~35° 优雅斜交）长波涌浪：
+  // 既不 90° 乱撞成粗疙瘩，也不平行排成死板斑马条，自然交织出修长梭形光斑与呼吸感
+  const OCEAN_WAVES = [
+    { kx: 5.0,  ky: 8.6,  speed: 1.02, amp: 0.50, steep: 0.68 }, // 主优雅斜浪
+    { kx: 8.4,  ky: 3.2,  speed: 0.78, amp: 0.34, steep: 0.54 }, // ~38° 优雅斜交次浪（打破平行条纹）
+    { kx: 2.8,  ky: 11.4, speed: 1.24, amp: 0.16, steep: 0.36 }  // 纤细呼吸微涌
+  ];
+
+  // 高饱和海洋极光光谱（在纯净克莱因蓝底上清晰夺目、交织感极强）
+  const PRISM_STOPS = [
+    [72, 242, 255],  // 0: 极光冰青
+    [92, 255, 206],  // 1: 荧光海薄荷
+    [255, 92, 162],  // 2: 棱镜珊瑚玫红
+    [255, 214, 108]  // 3: 暖琥珀奶油金
+  ];
+
+  function sampleSpectrum(t) {
+    const f = ((t % 1) + 1) % 1 * 4.0;
+    const i0 = Math.floor(f) % 4;
+    const i1 = (i0 + 1) % 4;
+    const k = f - Math.floor(f);
+    const a = PRISM_STOPS[i0];
+    const b = PRISM_STOPS[i1];
+    return [
+      a[0] + (b[0] - a[0]) * k,
+      a[1] + (b[1] - a[1]) * k,
+      a[2] + (b[2] - a[2]) * k
+    ];
+  }
+
+  // 为网格预生成“随机字符 + 33% 概率嵌入多语言短代码段”的字符表与代码标记表
+  function buildGlyphGrid(rows, cols) {
+    const grid = new Array(rows);
+    const isCode = new Array(rows);
+    for (let r = 0; r < rows; r++) {
+      const rowChars = new Array(cols);
+      const rowCode = new Uint8Array(cols);
+      let c = 0;
+      while (c < cols) {
+        const rnd = hash2(c * 1.37 + r * 7.13, r * 3.91 + 11.4);
+        // 33% 概率嵌入一段真实短代码，前后各留 1 格紧致呼吸空隙便于一眼辨认
+        if (rnd < 0.33 && cols - c >= 8) {
+          rowChars[c] = " ";
+          c++;
+          const snipIdx = Math.floor(hash2(c * 5.1, r * 9.7) * CODE_SNIPPETS.length);
+          const snip = CODE_SNIPPETS[snipIdx];
+          for (let k = 0; k < snip.length && c < cols; k++, c++) {
+            rowChars[c] = snip[k];
+            if (snip[k] !== " ") rowCode[c] = 1;
+          }
+          if (c < cols) {
+            rowChars[c] = " ";
+            c++;
+          }
+          // 代码段之后留 2~3 个随机字符缓冲
+          const gap = 2 + Math.floor(hash2(c * 2.3, r * 4.1) * 2);
+          for (let g = 0; g < gap && c < cols; g++, c++) {
+            const bi = Math.floor(hash2(c * 13.1, r * 17.3) * BODY_GLYPHS.length);
+            rowChars[c] = BODY_GLYPHS[bi];
+          }
+        } else {
+          const bi = Math.floor(hash2(c * 11.7, r * 19.3) * BODY_GLYPHS.length);
+          rowChars[c] = BODY_GLYPHS[bi];
+          c++;
+        }
+      }
+      grid[r] = rowChars;
+      isCode[r] = rowCode;
+    }
+    return { grid, isCode };
   }
 
   function initWaveCanvas(canvas, mode) {
@@ -48,12 +135,28 @@
     let animId = null;
     let running = true;
 
-    const pointer = { x: -9999, y: -9999, active: false, tx: -9999, ty: -9999 };
-    const section = canvas.parentElement;
+    let cols = 0;
+    let rows = 0;
+    let glyphGrid = [];
+    let codeGrid = [];
 
-    // 每次页面加载生成一个随机相位种子，让波浪形态更自然独特
-    const seedX = Math.random() * 17.3;
-    const seedY = Math.random() * 11.7;
+    // 悬停实时指针（用于静止时的小幅度细腻涟漪）
+    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+    // 移动航迹队列（带水体惯性延迟与阻尼拖尾）
+    const wakeTrail = [];
+    const MAX_WAKE_POINTS = 32;
+    const WAKE_DELAY_MS = 160;   // 航迹滞后约 160ms 才缓缓泛起，模拟水体惯性
+    const WAKE_LIFE_MS = 3200;   // 慢速水体，尾迹更从容悠长
+    let lagX = -9999;
+    let lagY = -9999;
+    let lastWakeX = -9999;
+    let lastWakeY = -9999;
+
+    const section = canvas.parentElement;
+    const seedX = Math.random() * 19.1;
+    const seedY = Math.random() * 13.7;
+    const isHero = mode === "hero";
 
     function resize() {
       const rect = section.getBoundingClientRect();
@@ -63,17 +166,39 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const nextCols = isHero
+        ? Math.min(152, Math.max(74, Math.floor(width / 11)))
+        : Math.min(136, Math.max(66, Math.floor(width / 12)));
+      const nextRows = isHero
+        ? Math.min(72, Math.max(38, Math.floor(height / 12)))
+        : Math.min(32, Math.max(18, Math.floor(height / 12)));
+
+      if (nextCols !== cols || nextRows !== rows) {
+        cols = nextCols;
+        rows = nextRows;
+        const built = buildGlyphGrid(rows, cols);
+        glyphGrid = built.grid;
+        codeGrid = built.isCode;
+      }
     }
 
     if (section) {
       section.addEventListener("pointermove", (e) => {
         const rect = section.getBoundingClientRect();
-        pointer.tx = e.clientX - rect.left;
-        pointer.ty = e.clientY - rect.top;
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        pointer.tx = px;
+        pointer.ty = py;
         pointer.active = true;
       });
       section.addEventListener("pointerleave", () => {
         pointer.active = false;
+        lagX = -9999;
+        lagY = -9999;
+        lastWakeX = -9999;
+        lastWakeY = -9999;
       });
     }
 
@@ -89,108 +214,344 @@
     resize();
 
     const startTime = performance.now();
+    const WAVES = OCEAN_WAVES;
 
     function draw(now) {
       animId = requestAnimationFrame(draw);
       if (!running || document.hidden) return;
 
-      const t = (now - startTime) * 0.00042;
+      // 整体浮动速度减慢 40%（0.00072 -> 0.00043），更有深海慢涌的体量感
+      const t = (now - startTime) * 0.00043;
 
+      // 平滑更新悬停指针 + 水体粘滞延迟点（lagged cursor 缓慢跟随鼠标释放航迹）
       if (pointer.active) {
         if (pointer.x < -1000) {
           pointer.x = pointer.tx;
           pointer.y = pointer.ty;
+          lagX = pointer.tx;
+          lagY = pointer.ty;
         } else {
           pointer.x += (pointer.tx - pointer.x) * 0.08;
           pointer.y += (pointer.ty - pointer.y) * 0.08;
+          // 更高阻尼的惯性拖尾点，自然产生水体拖动延迟
+          lagX += (pointer.tx - lagX) * 0.055;
+          lagY += (pointer.ty - lagY) * 0.055;
+        }
+
+        const dx = lagX - lastWakeX;
+        const dy = lagY - lastWakeY;
+        const step = Math.sqrt(dx * dx + dy * dy);
+        if (step > 12) {
+          const speed = Math.min(1.25, step / 22);
+          wakeTrail.push({
+            x: lagX,
+            y: lagY,
+            speed: Math.max(0.4, speed),
+            born: now
+          });
+          if (wakeTrail.length > MAX_WAKE_POINTS) {
+            wakeTrail.shift();
+          }
+          lastWakeX = lagX;
+          lastWakeY = lagY;
         }
       }
 
+      // 清理过期航迹点
+      while (wakeTrail.length > 0 && now - wakeTrail[0].born > WAKE_LIFE_MS + WAKE_DELAY_MS) {
+        wakeTrail.shift();
+      }
+
+      const activeWakes = [];
+      for (let i = 0; i < wakeTrail.length; i++) {
+        const w = wakeTrail[i];
+        const elapsed = now - w.born;
+        if (elapsed <= 0) continue;
+        // 水体惯性缓起：前 WAKE_DELAY_MS 内从 0 柔和涌起，避免突兀炸开
+        const riseT = Math.min(1, elapsed / (WAKE_DELAY_MS * 2.2));
+        const rise = riseT * riseT * (3 - 2 * riseT);
+        const age = Math.min(1, elapsed / (WAKE_LIFE_MS + WAKE_DELAY_MS));
+        const decay = (1 - age) * (1 - age);
+        const radius = 20 + Math.pow(age, 0.85) * 92 * w.speed;
+        activeWakes.push({
+          x: w.x,
+          y: w.y,
+          age,
+          life: rise * decay * w.speed,
+          radius,
+          r2: radius * radius
+        });
+      }
+
       ctx.clearRect(0, 0, width, height);
+
+      // 彻底移除耗性能的离屏 blur 底层，保留 100% 满帧丝滑的 3 股强对比交织极光流光场
+      const minDim = Math.min(width, height);
+      const nebLobes = [
+        {
+          x: width * (0.26 + 0.26 * Math.sin(t * 0.45 + seedX)),
+          y: height * (0.44 + 0.26 * Math.cos(t * 0.36 + seedY)),
+          r: minDim * (isHero ? 0.46 : 0.68),
+          hue: (t * 0.12 + 0.02) % 1,
+          strength: 1.35
+        },
+        {
+          x: width * (0.72 + 0.24 * Math.cos(t * 0.38 + seedY + 1.4)),
+          y: height * (0.54 + 0.26 * Math.sin(t * 0.48 + seedX + 0.8)),
+          r: minDim * (isHero ? 0.50 : 0.72),
+          hue: (t * 0.11 + 0.50) % 1,
+          strength: 1.30
+        },
+        {
+          x: width * (0.50 + 0.30 * Math.sin(t * 0.31 - seedX + 2.2)),
+          y: height * (0.36 + 0.30 * Math.cos(t * 0.40 + seedY + 2.6)),
+          r: minDim * (isHero ? 0.42 : 0.62),
+          hue: (t * 0.13 + 0.76) % 1,
+          strength: 1.25
+        }
+      ];
+
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const isHero = mode === "hero";
-      const cols = isHero
-        ? Math.min(134, Math.max(66, Math.floor(width / 12.5)))
-        : Math.min(120, Math.max(58, Math.floor(width / 13.5)));
-      const rows = isHero
-        ? Math.min(64, Math.max(34, Math.floor(height / 13.5)))
-        : Math.min(28, Math.max(16, Math.floor(height / 13.5)));
-
-      const padX = width * 0.06;
+      const padX = width * 0.07;
       const spanX = width + padX * 2;
-      // 上下均向外溢出，无论波浪如何起伏都不会在顶边/底边露空，营造无垠全覆盖感
       const baseY = -height * 0.08;
       const spanY = height * 1.16;
 
-      const slowStep = Math.floor(t * 0.65);
-
       for (let r = 0; r < rows; r++) {
         const v = r / (rows - 1);
-        const persp = 0.65 + v * 0.35;
-        const rowY = baseY + Math.pow(v, 1.06) * spanY;
+        const persp = 0.68 + v * 0.32;
+        const rowY = baseY + Math.pow(v, 1.05) * spanY;
+        const rowChars = glyphGrid[r];
+        const rowCode = codeGrid[r];
 
-        const fontSize = Math.round((isHero ? 8.5 : 8) + persp * 3.3);
+        const baseFontSize = Math.round((isHero ? 8.2 : 7.8) + persp * 3.1);
         const isItalicRow = r % 3 === 1;
-        ctx.font = `${isItalicRow ? "italic " : ""}500 ${fontSize}px "Cormorant Garamond", "Cinzel", Georgia, serif`;
+        const regularFont = `${isItalicRow ? "italic " : ""}500 ${baseFontSize}px "Cormorant Garamond", "Cinzel", Georgia, serif`;
+        const crestFont = `${isItalicRow ? "italic " : ""}600 ${baseFontSize + 1}px "Cormorant Garamond", "Cinzel", Georgia, serif`;
+        ctx.font = regularFont;
+        let usingCrestFont = false;
 
         for (let c = 0; c < cols; c++) {
           const u = c / (cols - 1);
 
-          // 域扭曲（Domain Warping）：用光滑噪声局部拉伸/压缩波浪坐标，彻底打破机械周期感
-          const warpX = fbm(u * 2.2 + seedX + t * 0.28, v * 2.0 + seedY - t * 0.21);
-          const warpY = fbm(u * 1.9 + seedY - t * 0.19, v * 2.4 + seedX + t * 0.25);
+          // 与水下焦散完全同源的洋流双向弯折与强呼吸包络
+          const warpX = fbm(u * 1.55 + seedX + t * 0.11, v * 1.55 + seedY - t * 0.09);
+          const warpY = fbm(u * 1.40 + seedY - t * 0.08, v * 1.65 + seedX + t * 0.10);
+          const wu = u + warpX * 0.15;
+          const wv = v + warpY * 0.12;
 
-          const wu = u + warpX * 0.22;
-          const wv = v + warpY * 0.20;
+          // 有机潮汐呼吸包络：浪段有起有伏、有明有暗，彻底打破死板长条
+          const envelope = 0.22 + 0.98 * Math.pow(noise2(wu * 2.1 + seedX - t * 0.18, wv * 2.0 + seedY + t * 0.13), 1.25);
 
-          // 非均匀的局部振幅拉伸（有的波浪宽缓拉长，有的被旋涡收紧）
-          const stretch = 0.65 + 0.75 * noise2(wu * 2.6 + seedX, wv * 2.3 + t * 0.18);
+          // 优雅长波 Gerstner 合成
+          let dispY = 0;
+          let dispX = 0;
+          let crestSum = 0;
+          let trailSum = 0;
 
-          // 混合斜向流场 + 噪声起伏
-          const ridge = Math.sin(wu * 5.2 + wv * 3.1 + t * 0.95) * 0.45
-                      + fbm(wu * 3.1 - t * 0.32, wv * 2.8 + t * 0.24) * 0.55;
+          for (let i = 0; i < WAVES.length; i++) {
+            const wvCfg = WAVES[i];
+            const phase = wu * wvCfg.kx + wv * wvCfg.ky - t * wvCfg.speed;
+            const s = Math.sin(phase);
+            const cs = Math.cos(phase);
+            const peak01 = (s + 1) * 0.5;
+            const finePeak = Math.pow(peak01, 2.9);
+            dispY -= (finePeak * 2 - 0.6) * wvCfg.amp;
+            dispX += cs * wvCfg.amp * wvCfg.steep;
+            crestSum += finePeak * wvCfg.amp;
+            const trail01 = (Math.sin(phase - 0.42) + 1) * 0.5;
+            trailSum += Math.pow(trail01, 2.5) * wvCfg.amp;
+          }
 
-          let amp = ridge * stretch;
+          dispY *= envelope;
+          dispX *= envelope;
 
-          // 坐标本身也随流体微微横向拉伸，形成丝绸褶皱/波浪聚散感
-          const baseX = -padX + u * spanX + warpX * (isHero ? 26 : 16) * persp;
-          let y = rowY + amp * (isHero ? 36 : 20) * persp;
-          let x = baseX;
+          let x = -padX + u * spanX + dispX * (isHero ? 10 : 6.5) * persp;
+          let y = rowY + dispY * (isHero ? 17 : 11) * persp;
 
+          let waveHeight = Math.max(0, Math.min(1, crestSum * envelope * 2.0));
+          let waveTrail = Math.max(0, Math.min(1, trailSum * envelope * 1.6));
+
+          // 1) 鼠标悬停不动时的细腻小涟漪（小半径、极克制水体微晃）
+          let hoverFoam = 0;
           if (pointer.active) {
-            const dx = x - pointer.x;
-            const dy = y - pointer.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 230) {
-              const falloff = 1 - dist / 230;
-              const ripple = Math.sin(dist * 0.042 - t * 5.5) * falloff * falloff * 0.65 + falloff * 0.32;
-              amp += ripple;
-              y += ripple * (isHero ? 24 : 14);
-              x += (dx / (dist + 1)) * falloff * 10;
+            const hdx = x - pointer.x;
+            const hdy = y - pointer.y;
+            const hd2 = hdx * hdx + hdy * hdy;
+            if (hd2 < 118 * 118) {
+              const hdist = Math.sqrt(hd2);
+              const hfall = 1 - hdist / 118;
+              const hfall2 = hfall * hfall;
+              const hwave = Math.sin(hdist * 0.082 - t * 6.0);
+              y -= hwave * hfall2 * 4.5;
+              x += (hdx / (hdist + 6)) * hwave * hfall2 * 2.2;
+              hoverFoam = Math.max(0, (hwave * 0.5 + 0.5) * hfall2 * 0.45);
             }
           }
 
-          const crest = Math.max(0, Math.min(1, (amp + 1.05) * 0.5));
+          // 2) 鼠标划动留下的水体惯性航迹（柔和起伏与泡沫扩散，不再剧烈推飞字符）
+          let wakeFoam = 0;
+          if (activeWakes.length > 0) {
+            for (let k = 0; k < activeWakes.length; k++) {
+              const wk = activeWakes[k];
+              const dx = x - wk.x;
+              const dy = y - wk.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < wk.r2) {
+                const dist = Math.sqrt(d2);
+                const norm = dist / wk.radius;
+                // 宽柔的水体尾波环 + 平缓波芯
+                const ring = Math.exp(-Math.pow((norm - (0.30 + wk.age * 0.48)) * 3.6, 2));
+                const core = (1 - norm) * (1 - norm) * (1 - wk.age * 0.72);
+                const strength = (ring * 0.72 + core * 0.42) * wk.life;
 
-          const leftFade = isHero ? 0.42 + 0.58 * Math.pow(u, 0.6) : 0.45 + 0.55 * Math.pow(u, 0.55);
-          const alpha = (0.24 + crest * 0.74) * leftFade;
-
-          if (alpha < 0.06) continue;
-
-          const tierIdx = Math.min(GLYPH_TIERS.length - 1, Math.floor(crest * GLYPH_TIERS.length));
-          const pool = GLYPH_TIERS[tierIdx];
-          const hash = (c * 31 + r * 17 + (crest > 0.72 ? slowStep : 0)) % pool.length;
-          const ch = pool[hash];
-
-          if (crest > 0.74) {
-            ctx.fillStyle = `rgba(245, 240, 230, ${(alpha * 0.78).toFixed(3)})`;
-          } else {
-            ctx.fillStyle = `rgba(116, 164, 255, ${(alpha * 0.94).toFixed(3)})`;
+                if (strength > 0.015) {
+                  // 模拟真实水体的轻柔承托与微弱外扩（扰动幅度收敛约 65%）
+                  const invD = 1 / (dist + 10);
+                  const gentleWave = Math.sin(norm * Math.PI * 2.2 - wk.age * 4.5);
+                  x += dx * invD * strength * 3.4;
+                  y += dy * invD * strength * 2.2 - strength * 3.6 + gentleWave * strength * 1.8;
+                  wakeFoam = Math.min(1, wakeFoam + strength * 0.92);
+                }
+              }
+            }
           }
 
-          ctx.fillText(ch, x, y);
+          // ========================================================
+          // 细腻浪花三层物理模拟（Fine Lace + Crest + Micro Spray）：
+          // 1) laceNoise: 双频相乘噪声 -> 丝缕状/蕾丝状细碎海沫纹理
+          // 2) tipFoam:   窄而锐利的浪尖白线
+          // 3) laceTrail: 浪峰后方的细腻泡沫网纱拖尾
+          // ========================================================
+          const nFine = noise2(c * 0.58 - t * 2.4 + seedX, r * 0.68 + t * 0.95 + seedY);
+          const nMicro = noise2(c * 1.25 + t * 1.5, r * 1.35 - t * 1.1);
+          const lace = nFine * (0.45 + 0.55 * nMicro); // [0, 1] 精细蕾丝孔洞纹理
+
+          // 浪尖核心泡沫（更收窄、更精致，不会糊成大白块）
+          let tipFoam = 0;
+          if (waveHeight > 0.52) {
+            const crestNorm = (waveHeight - 0.52) / 0.48;
+            const sculpted = Math.pow(crestNorm, 1.35) * (0.48 + lace * 1.05);
+            tipFoam = Math.max(0, Math.min(1, (sculpted - 0.14) / 0.86));
+          }
+
+          // 背风面细腻泡沫蕾丝拖尾（只在某些泡沫丝缕处隐约亮起）
+          let trailLace = 0;
+          if (waveTrail > 0.44 && lace > 0.42) {
+            trailLace = Math.min(0.62, ((waveTrail - 0.44) / 0.56) * ((lace - 0.42) / 0.58) * 0.85);
+          }
+
+          // 航迹与悬停涟漪也套上细沫蕾丝调制
+          const brokenWake = wakeFoam > 0.04
+            ? Math.max(0, Math.min(1, wakeFoam * (0.52 + lace * 0.85)))
+            : 0;
+          const brokenHover = hoverFoam > 0.04
+            ? Math.max(0, Math.min(0.75, hoverFoam * (0.55 + lace * 0.75)))
+            : 0;
+
+          const totalFoam = Math.max(tipFoam, trailLace, brokenWake, brokenHover);
+
+          // 提高左侧保底亮度，确保整个屏幕最暗处字符也清晰可见
+          const leftFade = isHero ? 0.62 + 0.38 * Math.pow(u, 0.5) : 0.65 + 0.35 * Math.pow(u, 0.48);
+
+          const isCodeChar = rowCode[c] === 1;
+
+          // 短代码段不被波谷标点打断；空格直接跳过保留 1 格紧致呼吸间距
+          let ch;
+          if (isCodeChar) {
+            ch = rowChars[c];
+          } else if (rowChars[c] === " ") {
+            continue;
+          } else if (waveHeight < 0.16 && totalFoam < 0.12) {
+            ch = VALLEY_GLYPHS[(c * 13 + r * 7) % VALLEY_GLYPHS.length];
+          } else {
+            ch = rowChars[c];
+          }
+
+          // 计算 3 股交织游走流光对该字符的实时光谱染色与亮度托举（背景保持绝对纯净克莱因蓝）
+          let nebW = 0;
+          let nebR = 0;
+          let nebG = 0;
+          let nebB = 0;
+          for (let n = 0; n < 3; n++) {
+            const lb = nebLobes[n];
+            const ndx = x - lb.x;
+            const ndy = y - lb.y;
+            const nd2 = ndx * ndx + ndy * ndy;
+            const r2 = lb.r * lb.r;
+            if (nd2 < r2) {
+              const rn = Math.sqrt(nd2) / lb.r;
+              const u0 = 1 - rn;
+              const s0 = u0 * u0 * (3 - 2 * u0);
+              const wi = s0 * (0.30 + 0.70 * s0) * lb.strength;
+              // 极角旋涡色散：同一股流光不同角度呈现柔和的冰蓝/淡紫红/奶油白交织
+              const ang = Math.atan2(ndy, ndx) * 0.15915494;
+              const sp = sampleSpectrum(lb.hue + ang * 0.24 - rn * 0.28);
+              nebW += wi;
+              nebR += sp[0] * wi;
+              nebG += sp[1] * wi;
+              nebB += sp[2] * wi;
+            }
+          }
+          // 加深字符变色：流光经过处直接全额染成鲜明极光色，非流光区保持沉静深蓝以拉开强烈层次
+          const nebMix = Math.min(1.0, Math.pow(Math.min(1.2, nebW), 0.78) * 0.98);
+          const hasNeb = nebW > 0.001;
+          const tR = hasNeb ? nebR / nebW : 72;
+          const tG = hasNeb ? nebG / nebW : 242;
+          const tB = hasNeb ? nebB / nebW : 255;
+
+          if (totalFoam > 0.12) {
+            const isBrightTip = totalFoam > 0.56;
+            if (isBrightTip && !usingCrestFont) {
+              ctx.font = crestFont;
+              usingCrestFont = true;
+            } else if (!isBrightTip && usingCrestFont) {
+              ctx.font = regularFont;
+              usingCrestFont = false;
+            }
+
+            const spark = hash2(c * 2.13 + Math.floor(t * 2.6), r * 3.17);
+            const sprayLift = totalFoam > 0.72 && spark > 0.68 ? -(1.2 + (totalFoam - 0.72) * 5.0) : 0;
+
+            const f = Math.min(1, totalFoam + (isCodeChar ? 0.10 : 0));
+            const alpha = Math.min(1.0, (0.52 + f * 0.48 + (isCodeChar ? 0.08 : 0) + nebMix * 0.25) * leftFade);
+            let rCol = 168 + f * 87;
+            let gCol = 202 + f * 53;
+            let bCol = 255 - (f > 0.55 && f < 0.85 ? 14 : 0);
+
+            // 浪花边缘显著染上极光光谱色，仅最尖锐的浪沫保留晶莹纯白
+            const foamTint = nebMix * (1 - f * 0.35) * 0.90;
+            rCol = Math.round(rCol + (tR - rCol) * foamTint);
+            gCol = Math.round(gCol + (tG - gCol) * foamTint);
+            bCol = Math.round(bCol + (tB - bCol) * foamTint);
+
+            if (totalFoam > 0.76 && spark > 0.55) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.30).toFixed(3)})`;
+              ctx.fillText(ch, x, y + sprayLift - 0.8);
+            }
+            ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
+            ctx.fillText(ch, x, y + sprayLift);
+          } else {
+            if (usingCrestFont) {
+              ctx.font = regularFont;
+              usingCrestFont = false;
+            }
+            // 流光外压低成安静深蓝，流光内全额染色+明显提亮，肉眼一眼看清三股极光在字符海里流动
+            const baseAlpha = Math.max(0.28, (0.28 + waveHeight * 0.34) * leftFade);
+            const bodyAlpha = Math.min(0.98, baseAlpha + nebMix * 0.56 + (isCodeChar ? 0.16 : 0));
+
+            const bR = (isCodeChar ? 108 : 66) + waveHeight * 52;
+            const bG = (isCodeChar ? 156 : 118) + waveHeight * 52;
+            const bB = 255;
+
+            const rCol = Math.round(bR + (tR - bR) * nebMix);
+            const gCol = Math.round(bG + (tG - bG) * nebMix);
+            const bCol = Math.round(bB + (tB - bB) * nebMix);
+            ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${bodyAlpha.toFixed(3)})`;
+            ctx.fillText(ch, x, y);
+          }
         }
       }
     }
