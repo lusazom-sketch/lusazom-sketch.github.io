@@ -82,31 +82,32 @@
     ];
   }
 
-  // 为网格预生成“随机字符 + 33% 概率嵌入多语言短代码段”的字符表与代码标记表
+  // 为网格预生成“随机字符 + 33% 概率嵌入多语言短代码段”的字符表、代码标记表与片段索引（支持动态缓慢演进）
   function buildGlyphGrid(rows, cols) {
     const grid = new Array(rows);
     const isCode = new Array(rows);
+    const codeSlots = []; // 记录每个短代码槽位，供后续在浪谷中悄然轮换为其他语言短代码
     for (let r = 0; r < rows; r++) {
       const rowChars = new Array(cols);
       const rowCode = new Uint8Array(cols);
       let c = 0;
       while (c < cols) {
         const rnd = hash2(c * 1.37 + r * 7.13, r * 3.91 + 11.4);
-        // 33% 概率嵌入一段真实短代码，前后各留 1 格紧致呼吸空隙便于一眼辨认
         if (rnd < 0.33 && cols - c >= 8) {
           rowChars[c] = " ";
           c++;
+          const startCol = c;
           const snipIdx = Math.floor(hash2(c * 5.1, r * 9.7) * CODE_SNIPPETS.length);
           const snip = CODE_SNIPPETS[snipIdx];
           for (let k = 0; k < snip.length && c < cols; k++, c++) {
             rowChars[c] = snip[k];
             if (snip[k] !== " ") rowCode[c] = 1;
           }
+          codeSlots.push({ r, startCol, len: c - startCol });
           if (c < cols) {
             rowChars[c] = " ";
             c++;
           }
-          // 代码段之后留 2~3 个随机字符缓冲
           const gap = 2 + Math.floor(hash2(c * 2.3, r * 4.1) * 2);
           for (let g = 0; g < gap && c < cols; g++, c++) {
             const bi = Math.floor(hash2(c * 13.1, r * 17.3) * BODY_GLYPHS.length);
@@ -121,7 +122,7 @@
       grid[r] = rowChars;
       isCode[r] = rowCode;
     }
-    return { grid, isCode };
+    return { grid, isCode, codeSlots };
   }
 
   function initWaveCanvas(canvas, mode) {
@@ -139,6 +140,8 @@
     let rows = 0;
     let glyphGrid = [];
     let codeGrid = [];
+    let codeSlots = [];
+    let lastMutateAt = 0;
 
     // 悬停实时指针（用于静止时的小幅度细腻涟漪）
     const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
@@ -180,6 +183,7 @@
         const built = buildGlyphGrid(rows, cols);
         glyphGrid = built.grid;
         codeGrid = built.isCode;
+        codeSlots = built.codeSlots;
       }
     }
 
@@ -222,6 +226,40 @@
 
       // 整体浮动速度减慢 40%（0.00072 -> 0.00043），更有深海慢涌的体量感
       const t = (now - startTime) * 0.00043;
+
+      // 背景代码与字符缓慢新陈代谢（每 ~420ms 静默轮换少量杂字符 + 偶尔悄悄替换 1~2 处短代码段，绝不刺眼狂闪）
+      if (now - lastMutateAt > 420 && rows > 0 && cols > 0) {
+        lastMutateAt = now;
+        // 1) 随机静默变动少量非代码杂字符
+        const flipCount = isHero ? 16 : 8;
+        for (let m = 0; m < flipCount; m++) {
+          const rr = Math.floor(Math.random() * rows);
+          const cc = Math.floor(Math.random() * cols);
+          if (codeGrid[rr][cc] === 0 && glyphGrid[rr][cc] !== " ") {
+            glyphGrid[rr][cc] = BODY_GLYPHS[Math.floor(Math.random() * BODY_GLYPHS.length)];
+          }
+        }
+        // 2) 每隔一拍悄然把 1~2 处短代码槽位换成长度相近的其他语言短代码
+        if (codeSlots.length > 0 && Math.random() < 0.55) {
+          const slot = codeSlots[Math.floor(Math.random() * codeSlots.length)];
+          const candidates = CODE_SNIPPETS.filter((s) => s.length <= slot.len);
+          if (candidates.length > 0) {
+            const nextSnip = candidates[Math.floor(Math.random() * candidates.length)];
+            const rowC = glyphGrid[slot.r];
+            const rowFlag = codeGrid[slot.r];
+            for (let k = 0; k < slot.len; k++) {
+              const colIdx = slot.startCol + k;
+              if (k < nextSnip.length) {
+                rowC[colIdx] = nextSnip[k];
+                rowFlag[colIdx] = nextSnip[k] === " " ? 0 : 1;
+              } else {
+                rowC[colIdx] = BODY_GLYPHS[Math.floor(Math.random() * BODY_GLYPHS.length)];
+                rowFlag[colIdx] = 0;
+              }
+            }
+          }
+        }
+      }
 
       // 平滑更新悬停指针 + 水体粘滞延迟点（lagged cursor 缓慢跟随鼠标释放航迹）
       if (pointer.active) {
@@ -419,28 +457,45 @@
             }
           }
 
-          // ========================================================
-          // 细腻浪花三层物理模拟（Fine Lace + Crest + Micro Spray）：
-          // 1) laceNoise: 双频相乘噪声 -> 丝缕状/蕾丝状细碎海沫纹理
-          // 2) tipFoam:   窄而锐利的浪尖白线
-          // 3) laceTrail: 浪峰后方的细腻泡沫网纱拖尾
-          // ========================================================
-          const nFine = noise2(c * 0.58 - t * 2.4 + seedX, r * 0.68 + t * 0.95 + seedY);
-          const nMicro = noise2(c * 1.25 + t * 1.5, r * 1.35 - t * 1.1);
-          const lace = nFine * (0.45 + 0.55 * nMicro); // [0, 1] 精细蕾丝孔洞纹理
+          // 1) 大幅加大逐字高亮/消退时差（Per-Cell Large Stagger）：
+          // 同一片浪花扫过时，字符早晚错开显著节拍先后亮起、先后淡去，彻底打破“整块齐亮齐灭”
+          const cellSeed = hash2(c * 3.71 + r * 1.13, r * 5.29 + c * 0.47);
+          const cellSeed2 = hash2(c * 1.93 + 7.1, r * 4.17 + 2.3);
+          const cellLag = (cellSeed - 0.5) * 1.55;
+          const cellBias = (cellSeed2 - 0.5) * 0.28;
+          const tCell = t + cellLag;
 
-          // 浪尖核心泡沫（更收窄、更精致，不会糊成大白块）
+          // 用当前格子的独立时间偏移在波峰与背风拖尾之间插值，直接制造真实的“亮起/熄灭先后时差”
+          const lagWave = cellSeed > 0.5
+            ? waveHeight * (1 - (cellSeed - 0.5) * 0.7) + waveTrail * ((cellSeed - 0.5) * 0.7)
+            : waveHeight;
+
+          // 2) 浪花镂空孔洞场（Foam Pores）：在白沫中随机掏出大小不一的深蓝海水孔洞与小暗块
+          const poreSmall = noise2(c * 0.72 - t * 1.6 + seedX + 3.1, r * 0.78 + t * 0.8 + seedY);
+          const porePatch = noise2(c * 0.34 + t * 0.9 + seedY, r * 0.38 - t * 0.7 + seedX + 9.4);
+          // 命中孔洞或小暗块处直接掏空（返回 0~1，越小表示被掏得越空）
+          const smallCut = poreSmall < 0.36 ? 0.0 : Math.min(1.0, (poreSmall - 0.36) / 0.22);
+          const patchCut = porePatch < 0.32 ? 0.12 : Math.min(1.0, (porePatch - 0.32) / 0.24);
+          const poreMask = smallCut * patchCut;
+
+          // 3) 细腻蕾丝碎沫 + 大时差起落 + 镂空孔洞调制
+          const nFine = noise2(c * 0.58 - tCell * 2.4 + seedX, r * 0.68 + tCell * 0.95 + seedY);
+          const nMicro = noise2(c * 1.25 + tCell * 1.5, r * 1.35 - tCell * 1.1);
+          const lace = nFine * (0.42 + 0.58 * nMicro);
+
+          const pulseOffset = Math.sin(t * 2.1 + cellSeed * 6.283) * 0.09;
+          const staggeredHeight = lagWave + pulseOffset + cellBias;
           let tipFoam = 0;
-          if (waveHeight > 0.52) {
-            const crestNorm = (waveHeight - 0.52) / 0.48;
-            const sculpted = Math.pow(crestNorm, 1.35) * (0.48 + lace * 1.05);
-            tipFoam = Math.max(0, Math.min(1, (sculpted - 0.14) / 0.86));
+          if (staggeredHeight > 0.48) {
+            const crestNorm = (staggeredHeight - 0.48) / 0.52;
+            const sculpted = Math.pow(crestNorm, 1.30) * (0.45 + lace * 1.08) * poreMask;
+            tipFoam = Math.max(0, Math.min(1, (sculpted - 0.12) / 0.88));
           }
 
-          // 背风面细腻泡沫蕾丝拖尾（只在某些泡沫丝缕处隐约亮起）
           let trailLace = 0;
-          if (waveTrail > 0.44 && lace > 0.42) {
-            trailLace = Math.min(0.62, ((waveTrail - 0.44) / 0.56) * ((lace - 0.42) / 0.58) * 0.85);
+          const staggeredTrail = waveTrail + cellBias * 0.75 + pulseOffset * 0.6;
+          if (staggeredTrail > 0.42 && lace > 0.40) {
+            trailLace = Math.min(0.60, ((staggeredTrail - 0.42) / 0.58) * ((lace - 0.40) / 0.60) * 0.85 * poreMask);
           }
 
           // 航迹与悬停涟漪也套上细沫蕾丝调制
