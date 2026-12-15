@@ -1,0 +1,685 @@
+/* ============================================================
+   IKB × WHITE — Minimalist Swiss Grid Personal Site
+   International Klein Blue (#002FA7) & Pure White (#FFFFFF)
+   ============================================================ */
+
+:root {
+  --ikb: #002fa7;        /* 经典国际克莱因蓝 */
+  --ikb-deep: #002382;   /* 深克莱因蓝 */
+  --white: #efe7d4;      /* 偏黄暖奶油白（重磅画册棉纸感，衬托纯白阴刻） */
+  --white-muted: rgba(239, 231, 212, 0.78);
+  --white-line: rgba(239, 231, 212, 0.28);
+  --ikb-muted: rgba(0, 47, 167, 0.74);
+  --ikb-line: rgba(0, 47, 167, 0.22);
+  --ikb-tint: rgba(0, 47, 167, 0.05);
+
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong",
+    "SimSun", Georgia, serif;
+  --font-sans: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong",
+    Georgia, serif;
+  --font-body: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC",
+    "Microsoft YaHei", serif;
+  --font-mono: "Cinzel", "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+
+  --max-w: 1240px;
+  --pad-x: clamp(20px, 5vw, 64px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--ikb);
+  color: var(--ikb);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--white);
+  color: var(--ikb);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--ikb);
+  color: var(--white);
+}
+
+.band-blue ::selection {
+  background: var(--white);
+  color: var(--ikb);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding-inline: var(--pad-x);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   BAND 01: 顶部导航 + 全屏克莱因蓝撞色海报 Hero
+   ============================================================ */
+.band-blue {
+  position: relative;
+  background-color: var(--ikb);
+  background-image: radial-gradient(
+    circle at 74% 46%,
+    rgba(45, 98, 235, 0.28) 0%,
+    rgba(0, 47, 167, 0) 62%
+  );
+  color: var(--white);
+  overflow: hidden;
+}
+
+/* 程序化点阵波浪与声学干涉 Canvas 层 */
+.wave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 左侧极柔渐变，确保古典衬线大标题绝对锐利 */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 47, 167, 0.56) 0%,
+    rgba(0, 47, 167, 0.18) 46%,
+    rgba(0, 47, 167, 0) 78%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(64px + clamp(36px, 7vh, 84px));
+  padding-bottom: clamp(36px, 6vh, 64px);
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: transparent;
+  color: var(--white);
+  border-bottom: 1px solid var(--white-line);
+  transition: background-color 0.25s ease;
+}
+
+.site-header.scrolled {
+  background: rgba(0, 47, 167, 0.92);
+}
+
+.header-inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+}
+
+.brand-mark {
+  width: 12px;
+  height: 12px;
+  background: var(--white);
+  display: inline-block;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 36px);
+  font-size: 0.8rem;
+}
+
+.nav a {
+  position: relative;
+  padding: 4px 0;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.nav a:hover {
+  opacity: 1;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.hero {
+  min-height: calc(100svh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(48px, 9vh, 112px);
+  padding-bottom: clamp(36px, 6vh, 64px);
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--white-line);
+  font-size: 0.75rem;
+  color: var(--white-muted);
+}
+
+.hero-title-wrap {
+  margin-block: clamp(40px, 8vh, 88px);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 13.5vw, 11.5rem);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: 0.02em;
+  color: var(--white);
+}
+
+.hero-title .outline {
+  font-style: italic;
+  font-weight: 400;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--white);
+}
+
+.hero-bottom {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 32px;
+  align-items: end;
+  padding-top: 28px;
+  border-top: 1px solid var(--white-line);
+}
+
+.hero-statement {
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--white);
+  max-width: 540px;
+  font-weight: 400;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--white);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  cursor: pointer;
+}
+
+.btn-solid-white {
+  background: var(--white);
+  color: var(--ikb);
+}
+
+.btn-solid-white:hover {
+  background: transparent;
+  color: var(--white);
+}
+
+.btn-ghost-white {
+  background: transparent;
+  color: var(--white);
+}
+
+.btn-ghost-white:hover {
+  background: var(--white);
+  color: var(--ikb);
+}
+
+/* ============================================================
+   BAND 02: 纯白底 × 克莱因蓝硬切 —— 作品索引区
+   ============================================================ */
+.band-white {
+  position: relative;
+  background: var(--white);
+  color: var(--ikb);
+  overflow: hidden;
+}
+
+.band-white .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* 暖奶油白纸面上的超大画幅纯白阴刻（45°凹版刀纹+点刻，刻意溢出被上下色块自然遮挡） */
+.paper-deboss {
+  position: absolute;
+  right: -6vw;
+  top: 50%;
+  transform: translateY(-44%);
+  width: min(1480px, 118vw);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.92;
+  filter: blur(0.6px);
+}
+
+.section {
+  min-height: 62vh;
+  padding-block: clamp(88px, 13vh, 156px);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--ikb);
+  margin-bottom: 0;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  color: var(--ikb-muted);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+
+/* 分类筛选按钮 */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  background: transparent;
+  color: var(--ikb);
+  border: 1px solid var(--ikb);
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--ikb);
+  color: var(--white);
+}
+
+/* 瑞士网格项目列表（悬停整行硬反转：白底蓝字 → 蓝底白字） */
+.works-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.work-row {
+  display: grid;
+  grid-template-columns: 72px 1.2fr 1.5fr 140px;
+  gap: 24px;
+  align-items: start;
+  padding: 32px 20px;
+  border-bottom: 1px solid var(--ikb-line);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.work-row:hover {
+  background: var(--ikb);
+  color: var(--white);
+  border-bottom-color: var(--ikb);
+}
+
+.work-id {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.75;
+  padding-top: 4px;
+}
+
+.work-row:hover .work-id,
+.work-row:hover .work-sub,
+.work-row:hover .work-desc {
+  color: var(--white);
+  opacity: 0.92;
+}
+
+.work-title {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.work-sub {
+  font-size: 0.88rem;
+  color: var(--ikb-muted);
+}
+
+.work-desc {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--ikb-muted);
+  margin-bottom: 14px;
+}
+
+.work-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border: 1px solid var(--ikb-line);
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.work-row:hover .tag {
+  border-color: var(--white-line);
+  color: var(--white);
+}
+
+.work-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: right;
+  font-size: 0.72rem;
+}
+
+.work-badge {
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+
+.work-arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.work-row:hover .work-arrow {
+  transform: translate(4px, -4px);
+}
+
+/* ============================================================
+   BAND 03: 硬切双栏撞色 —— 原则 / 关于（左蓝右白不对称切分）
+   ============================================================ */
+.split-band {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  border-top: 2px solid var(--ikb);
+}
+
+.split-left {
+  background: var(--ikb);
+  color: var(--white);
+  padding: clamp(56px, 8vw, 104px) var(--pad-x);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.split-left h2 {
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.split-left p {
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--white-muted);
+  max-width: 420px;
+}
+
+.split-right {
+  background: var(--white);
+  color: var(--ikb);
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.principle-item {
+  padding: clamp(28px, 4vw, 48px) var(--pad-x);
+  border-bottom: 1px solid var(--ikb-line);
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.principle-item:last-child {
+  border-bottom: none;
+}
+
+.principle-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding-top: 3px;
+}
+
+.principle-item h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.principle-item p {
+  font-size: 0.92rem;
+  color: var(--ikb-muted);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   BAND 04: 底部大色块克莱因蓝 Footer
+   ============================================================ */
+.site-footer {
+  position: relative;
+  background-color: var(--ikb);
+  color: var(--white);
+  padding-top: clamp(64px, 10vh, 112px);
+  padding-bottom: 40px;
+  overflow: hidden;
+}
+
+.footer-motif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.footer-big {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7.2vw, 6.2rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 0.94;
+}
+
+.site-footer .container {
+  position: relative;
+  z-index: 2;
+}
+
+.footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--white-line);
+}
+
+.footer-big {
+  font-size: clamp(2.4rem, 7vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.footer-bottom {
+  padding-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: var(--white-muted);
+}
+
+/* ============================================================
+   响应式适配
+   ============================================================ */
+@media (max-width: 960px) {
+  .hero-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions {
+    justify-content: flex-start;
+  }
+
+  .work-row {
+    grid-template-columns: 48px 1fr;
+    gap: 14px 16px;
+    padding: 24px 12px;
+  }
+
+  .work-col-desc,
+  .work-meta {
+    grid-column: 2;
+  }
+
+  .work-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding-top: 8px;
+  }
+
+  .split-band {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nav {
+    gap: 16px;
+  }
+
+  .work-row {
+    grid-template-columns: 1fr;
+  }
+
+  .work-col-desc,
+  .work-meta {
+    grid-column: 1;
+  }
+}

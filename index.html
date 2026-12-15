@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#002FA7" />
+  <title>FOAM &amp; SYNTAX</title>
+  <meta name="description" content="一些正在打磨的程序化脚本、交互实验与小工具。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .empty-state {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 24px;
+      align-items: baseline;
+      padding: 48px 20px;
+      border-bottom: 1px solid var(--ikb-line);
+    }
+    .empty-state-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .empty-state-desc {
+      font-size: 0.94rem;
+      color: var(--ikb-muted);
+      line-height: 1.75;
+    }
+    @media (max-width: 720px) {
+      .empty-state {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 36px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航（克莱因蓝吸顶） -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand mono">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span id="brand-handle">INDEX</span>
+      </a>
+      <nav class="nav mono" aria-label="主导航">
+        <a href="#works">INDEX</a>
+        <a href="#links">LINKS</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BAND 01: 大面积国际克莱因蓝首屏（程序化点阵波浪 × 声学干涉场） -->
+  <section id="top" class="band-blue">
+    <canvas id="hero-wave" class="wave-canvas" aria-hidden="true"></canvas>
+    <div class="hero-vignette" aria-hidden="true"></div>
+
+    <div class="container hero">
+      <div class="hero-top mono">
+        <span id="hero-kicker">TOOLS · EXPERIMENTS · FRAGMENTS</span>
+        <span id="hero-location">GMT+8</span>
+      </div>
+
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">
+          <span id="hero-line-1">FOAM &amp;</span><br />
+          <span id="hero-line-2" class="outline">SYNTAX.</span>
+        </h1>
+      </div>
+
+      <div class="hero-bottom">
+        <p id="hero-statement" class="hero-statement"></p>
+        <div class="hero-actions">
+          <a id="cta-primary" class="btn btn-solid-white" href="#works">看看目录 ↓</a>
+          <a id="cta-secondary" class="btn btn-ghost-white" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 02: 暖奶油白底 × 纯白阿芙罗狄忒盲压阴刻 —— 作品目录 -->
+  <main id="works" class="band-white section">
+    <img
+      class="paper-deboss"
+      src="./assets/aphrodite-paper-deboss.webp"
+      alt=""
+      aria-hidden="true"
+    />
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-label mono">INDEX</span>
+          <h2 class="section-title">项目目录</h2>
+        </div>
+        <div id="filter-bar" class="filter-bar" role="tablist" aria-label="按类型筛选作品"></div>
+      </div>
+
+      <div id="works-list" class="works-list"></div>
+    </div>
+  </main>
+
+  <!-- BAND 03: 底部克莱因蓝（无缝延续动态点阵波浪） -->
+  <footer id="links" class="site-footer">
+    <canvas id="footer-wave" class="wave-canvas" aria-hidden="true"></canvas>
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-big">STILL<br />DRIFTING.</div>
+        <div id="footer-links" class="footer-links"></div>
+      </div>
+      <div class="footer-bottom mono">
+        <span id="footer-copy">© 2026</span>
+        <span>IKB #002FA7 × CREAM #EFE7D4</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./data.js"></script>
+  <script src="./wave.js"></script>
+  <script>
+    (function () {
+      const D = window.SITE_DATA;
+      if (!D) return;
+
+      document.title = `${D.hero.titleLine1} ${D.hero.titleLine2}`.replace(/\.$/, "");
+      document.getElementById("brand-handle").textContent = D.handle;
+      document.getElementById("hero-kicker").textContent = D.hero.kicker;
+      document.getElementById("hero-location").textContent = D.location;
+      document.getElementById("hero-line-1").textContent = D.hero.titleLine1;
+      document.getElementById("hero-line-2").textContent = D.hero.titleLine2;
+      document.getElementById("hero-statement").textContent = D.hero.statement;
+
+      const cta1 = document.getElementById("cta-primary");
+      cta1.textContent = `${D.hero.ctaPrimary.label} ↓`;
+      cta1.href = D.hero.ctaPrimary.href;
+
+      const cta2 = document.getElementById("cta-secondary");
+      cta2.textContent = `${D.hero.ctaSecondary.label} ↗`;
+      cta2.href = D.hero.ctaSecondary.href;
+
+      document.getElementById("footer-copy").textContent = `© ${D.year}`;
+
+      const worksEl = document.getElementById("works-list");
+      const filterBar = document.getElementById("filter-bar");
+
+      function renderWorks(filter) {
+        if (!D.works || D.works.length === 0) {
+          filterBar.innerHTML = "";
+          worksEl.innerHTML = `
+            <div class="empty-state">
+              <div class="work-id mono">00</div>
+              <div>
+                <div class="empty-state-title">留白</div>
+                <p class="empty-state-desc">目前空着。等第一个满意的开源项目整理完，再挂上来。</p>
+              </div>
+              <div class="mono" style="font-size: 0.72rem; opacity: 0.75;">STANDBY</div>
+            </div>
+          `;
+          return;
+        }
+
+        const items = filter === "ALL" ? D.works : D.works.filter((w) => w.type === filter);
+        worksEl.innerHTML = items
+          .map((w) => {
+            const isPlaceholder = !w.link || w.link === "#";
+            const tagHtml = (w.tags || []).map((t) => `<span class="tag">${t}</span>`).join("");
+            return `
+              <a class="work-row" href="${w.link}" ${isPlaceholder ? 'onclick="return false;"' : 'target="_blank" rel="noopener"'}>
+                <div class="work-id mono">${w.id}</div>
+                <div>
+                  <div class="work-title">${w.title}</div>
+                  <div class="work-sub">${w.subtitle}</div>
+                </div>
+                <div class="work-col-desc">
+                  <p class="work-desc">${w.desc}</p>
+                  <div class="work-tags">${tagHtml}</div>
+                </div>
+                <div class="work-meta mono">
+                  <span class="work-badge">${w.status}</span>
+                  <span>${w.type} · ${w.year}</span>
+                  <span class="work-arrow" aria-hidden="true">${isPlaceholder ? "·" : "↗"}</span>
+                </div>
+              </a>
+            `;
+          })
+          .join("");
+      }
+
+      if (D.works && D.works.length > 0) {
+        const types = ["ALL", ...new Set(D.works.map((w) => w.type))];
+        if (types.length > 2) {
+          filterBar.innerHTML = types
+            .map((t, i) => `<button class="filter-btn ${i === 0 ? "active" : ""}" data-filter="${t}">${t}</button>`)
+            .join("");
+          filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              renderWorks(btn.dataset.filter);
+            });
+          });
+        }
+      }
+
+      renderWorks("ALL");
+
+      document.getElementById("footer-links").innerHTML = (D.links || [])
+        .map(
+          (l) => `
+            <a class="btn btn-ghost-white" href="${l.href}" target="_blank" rel="noopener">
+              ${l.label} ↗
+            </a>
+          `
+        )
+        .join("");
+
+      // 滚出首屏蓝色区后给导航栏补克莱因蓝底，保证在暖奶油白区也清晰
+      const header = document.querySelector(".site-header");
+      const heroSec = document.getElementById("top");
+      function updateHeader() {
+        const threshold = heroSec ? heroSec.offsetHeight - 72 : 400;
+        header.classList.toggle("scrolled", window.scrollY > threshold);
+      }
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+    })();
+  </script>
+</body>
+</html>
