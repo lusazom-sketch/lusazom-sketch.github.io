@@ -1,21 +1,25 @@
 /* ============================================================
-   IKB × WHITE — Minimalist Swiss Grid Personal Site
-   International Klein Blue (#002FA7) & Pure White (#FFFFFF)
+   LIMESTONE × APHRODITE ARCHIVE — Classical Museum Edition
+   Warm Limestone (#EFE8DA) × Carved Ink (#1C1916) × IKB (#002FA7)
    ============================================================ */
 
 :root {
-  --ikb: #171512;        /* 主墨色：黑曜石雕墨（保留变量名兼容所有旧规则） */
-  --ikb-deep: #0e0d0b;   /* 深黑曜石 */
-  --accent-ikb: #002fa7; /* 点睛之笔：极克制的青金石克莱因蓝 */
-  --gold: #9e7c44;       /* 古铜暗金 */
-  --gold-soft: rgba(158, 124, 68, 0.28);
-  --marble: #f3eee4;     /* 主体：暖白卡拉拉大理石 */
-  --white: #efe7d4;      /* 暖奶油棉纸（衬托阿芙罗狄忒盲压雕像） */
-  --white-muted: rgba(239, 231, 212, 0.78);
-  --white-line: rgba(239, 231, 212, 0.24);
-  --ikb-muted: rgba(23, 21, 18, 0.68);
-  --ikb-line: rgba(23, 21, 18, 0.16);
-  --ikb-tint: rgba(158, 124, 68, 0.06);
+  --stone: #efe8da;        /* 主体：暖石灰岩 / 典籍棉纸 */
+  --stone-deep: #e6ddcc;   /* 微沉石灰岩（馆藏目录区） */
+  --stone-hover: #e0d6c2;  /* 悬停微凹石面 */
+  --ink: #1c1916;          /* 主雕墨色 */
+  --ink-muted: rgba(28, 25, 22, 0.64);
+  --ink-soft: rgba(28, 25, 22, 0.42);
+  --ink-rule: rgba(28, 25, 22, 0.18);
+  --accent-ikb: #002fa7;   /* 小巧思：极克制的克莱因蓝书签/藏书印 */
+  --accent-ikb-soft: rgba(0, 47, 167, 0.14);
+
+  /* 兼容旧变量别名 */
+  --ikb: var(--ink);
+  --white: var(--stone);
+  --ikb-muted: var(--ink-muted);
+  --ikb-line: var(--ink-rule);
+  --white-line: var(--ink-rule);
 
   --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong",
     "SimSun", Georgia, serif;
@@ -25,8 +29,8 @@
     "Microsoft YaHei", serif;
   --font-mono: "Cinzel", "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
 
-  --max-w: 1240px;
-  --pad-x: clamp(20px, 5vw, 64px);
+  --max-w: 1220px;
+  --pad-x: clamp(22px, 5vw, 68px);
 }
 
 *,
@@ -39,29 +43,28 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--marble);
-  color: var(--ikb);
+  background: var(--stone);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--white);
-  color: var(--ikb);
+  background: var(--stone);
+  color: var(--ink);
   font-family: var(--font-body);
-  line-height: 1.65;
+  line-height: 1.7;
   overflow-x: hidden;
+  /* 极其细腻的哑光石灰岩纸面颗粒感（纯 CSS，零外图） */
+  background-image:
+    radial-gradient(rgba(28, 25, 22, 0.025) 0.7px, transparent 0.7px);
+  background-size: 6px 6px;
 }
 
 ::selection {
   background: var(--accent-ikb);
-  color: var(--marble);
-}
-
-.band-blue ::selection {
-  background: var(--accent-ikb);
-  color: var(--marble);
+  color: var(--stone);
 }
 
 a {
@@ -78,76 +81,29 @@ a {
 
 .mono {
   font-family: var(--font-mono);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 /* ============================================================
-   BAND 01: 暖白大理石 × 黑金矿脉蚀刻 × 一抹克莱因蓝点睛 Hero
+   顶部典籍馆导航栏
    ============================================================ */
-.band-blue {
-  position: relative;
-  background-color: var(--marble);
-  background-image:
-    radial-gradient(ellipse 68% 48% at 78% 24%, rgba(158, 124, 68, 0.13) 0%, transparent 65%),
-    radial-gradient(ellipse 56% 42% at 22% 82%, rgba(23, 21, 18, 0.08) 0%, transparent 62%),
-    linear-gradient(124deg, transparent 0%, transparent 40%, rgba(23, 21, 18, 0.045) 45%, rgba(158, 124, 68, 0.11) 47.5%, transparent 52%),
-    linear-gradient(142deg, transparent 0%, transparent 62%, rgba(0, 47, 167, 0.055) 66%, rgba(158, 124, 68, 0.08) 68%, transparent 72%);
-  color: var(--ikb);
-  overflow: hidden;
-}
-
-/* 程序化点阵波浪与声学干涉 Canvas 层 */
-.wave-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* 左侧极柔大理石雾化渐变，确保古典衬线大标题锐利突出 */
-.hero-vignette {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(243, 238, 228, 0.86) 0%,
-    rgba(243, 238, 228, 0.42) 44%,
-    rgba(243, 238, 228, 0.04) 78%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
-.hero {
-  position: relative;
-  z-index: 2;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-top: calc(64px + clamp(36px, 7vh, 84px));
-  padding-bottom: clamp(36px, 6vh, 64px);
-}
-
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  background: transparent;
-  color: var(--ikb);
-  border-bottom: 1px solid var(--ikb-line);
+  background: rgba(239, 232, 218, 0.78);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink-rule);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .site-header.scrolled {
-  background: rgba(243, 238, 228, 0.94);
-  border-bottom-color: var(--gold-soft);
+  background: rgba(239, 232, 218, 0.96);
+  border-bottom-color: rgba(28, 25, 22, 0.28);
 }
 
 .header-inner {
@@ -161,37 +117,37 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.14em;
+  gap: 11px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.18em;
 }
 
+/* 藏书印小方章：全站最标志性的克莱因蓝点睛 */
 .brand-mark {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   background: var(--accent-ikb);
-  outline: 1px solid var(--gold);
-  outline-offset: 2px;
   display: inline-block;
+  box-shadow: 0 0 0 2px var(--stone), 0 0 0 3px var(--ink-rule);
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 3vw, 36px);
-  font-size: 0.8rem;
+  gap: clamp(18px, 3vw, 38px);
+  font-size: 0.76rem;
 }
 
 .nav a {
   position: relative;
   padding: 4px 0;
-  opacity: 0.85;
-  transition: opacity 0.15s ease;
+  color: var(--ink-muted);
+  transition: color 0.18s ease;
 }
 
 .nav a:hover {
-  opacity: 1;
+  color: var(--ink);
 }
 
 .nav a::after {
@@ -200,55 +156,112 @@ a {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1px;
+  height: 1.5px;
   background: var(--accent-ikb);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .nav a:hover::after {
   transform: scaleX(1);
 }
 
+/* ============================================================
+   BAND 01: 暖石灰岩首屏 × 右侧阿芙罗狄忒浮雕退景
+   ============================================================ */
+.band-blue {
+  position: relative;
+  background-color: var(--stone);
+  color: var(--ink);
+  overflow: hidden;
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+/* 非重要区域：阿芙罗狄忒古典浮雕安静退在右侧背景 */
+.hero-sculpture {
+  position: absolute;
+  right: clamp(-140px, -6vw, -20px);
+  bottom: -6%;
+  width: min(860px, 68vw);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.56;
+  filter: contrast(1.06) brightness(0.99);
+  mix-blend-mode: multiply;
+}
+
+/* 极克制的互动暗纹 Canvas：平时若隐若现，鼠标划过泛起一点青金石克莱因蓝涟漪 */
+.wave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.36;
+}
+
+/* 左侧轻柔雾化，保证主标题与雕像层次分明 */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(239, 232, 218, 0.92) 0%,
+    rgba(239, 232, 218, 0.62) 44%,
+    rgba(239, 232, 218, 0.08) 78%,
+    rgba(239, 232, 218, 0.0) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
 .hero {
-  min-height: calc(100svh - 64px);
+  position: relative;
+  z-index: 3;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: clamp(48px, 9vh, 112px);
-  padding-bottom: clamp(36px, 6vh, 64px);
+  padding-top: calc(64px + clamp(36px, 7vh, 76px));
+  padding-bottom: clamp(40px, 6vh, 68px);
 }
 
+/* 古罗马典籍双细线页眉 */
 .hero-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--gold-soft);
-  font-size: 0.75rem;
-  color: var(--ikb-muted);
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ink-rule);
+  box-shadow: 0 4px 0 -3px var(--ink-rule);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
 }
 
 .hero-title-wrap {
-  margin-block: clamp(40px, 8vh, 88px);
+  margin-block: clamp(36px, 8vh, 84px);
 }
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(4.2rem, 13.5vw, 11.5rem);
+  font-size: clamp(4.2rem, 12.6vw, 10.6rem);
   font-weight: 500;
-  line-height: 0.88;
-  letter-spacing: 0.02em;
-  color: var(--ikb);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  color: var(--ink);
 }
 
 .hero-title .outline {
   font-style: italic;
   font-weight: 400;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--gold);
+  -webkit-text-stroke: 1.4px var(--ink);
 }
 
 .hero-bottom {
@@ -256,16 +269,18 @@ a {
   grid-template-columns: 1.3fr 1fr;
   gap: 32px;
   align-items: end;
-  padding-top: 28px;
-  border-top: 1px solid var(--gold-soft);
+  padding-top: 24px;
+  border-top: 1px solid var(--ink-rule);
 }
 
+/* 左侧 2px 克莱因蓝书签竖线小巧思 */
 .hero-statement {
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  line-height: 1.75;
-  color: var(--ikb-muted);
-  max-width: 540px;
-  font-weight: 400;
+  font-size: clamp(0.98rem, 1.32vw, 1.14rem);
+  line-height: 1.8;
+  color: var(--ink-muted);
+  max-width: 520px;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent-ikb);
 }
 
 .hero-actions {
@@ -279,47 +294,47 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 22px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  border: 1px solid var(--ikb);
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  padding: 12px 22px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
 }
 
 .btn-solid-white {
-  background: var(--ikb);
-  color: var(--marble);
-  border-color: var(--ikb);
+  background: var(--ink);
+  color: var(--stone);
+  border-color: var(--ink);
 }
 
 .btn-solid-white:hover {
   background: var(--accent-ikb);
   border-color: var(--accent-ikb);
-  color: var(--marble);
+  color: var(--stone);
 }
 
 .btn-ghost-white {
   background: transparent;
-  color: var(--ikb);
-  border-color: var(--gold);
+  color: var(--ink);
+  border-color: rgba(28, 25, 22, 0.45);
 }
 
 .btn-ghost-white:hover {
-  background: var(--ikb);
-  border-color: var(--ikb);
-  color: var(--marble);
+  border-color: var(--accent-ikb);
+  color: var(--accent-ikb);
 }
 
 /* ============================================================
-   BAND 02: 纯白底 × 克莱因蓝硬切 —— 作品索引区
+   BAND 02: 馆藏目录区（微沉石灰岩 × 盲压雕像淡水印）
    ============================================================ */
 .band-white {
   position: relative;
-  background: var(--white);
-  color: var(--ikb);
+  background: var(--stone-deep);
+  color: var(--ink);
   overflow: hidden;
+  border-bottom: 1px solid var(--ink-rule);
 }
 
 .band-white .container {
@@ -327,54 +342,53 @@ a {
   z-index: 2;
 }
 
-/* 暖奶油白纸面上的超大画幅纯白阴刻（45°凹版刀纹+点刻，刻意溢出被上下色块自然遮挡） */
+/* 目录区边缘的淡阿芙罗狄忒水印（绝不干扰文字阅读） */
 .paper-deboss {
   position: absolute;
-  right: -6vw;
-  top: 50%;
-  transform: translateY(-44%);
-  width: min(1480px, 118vw);
+  right: -8vw;
+  bottom: -14%;
+  width: min(1160px, 90vw);
   height: auto;
   max-width: none;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.92;
-  filter: blur(0.6px);
+  opacity: 0.30;
+  mix-blend-mode: multiply;
 }
 
 .section {
-  min-height: 62vh;
-  padding-block: clamp(88px, 13vh, 156px);
+  min-height: 58vh;
+  padding-block: clamp(84px, 12vh, 144px);
 }
 
+/* 双线古典铭牌标题栏（底部藏一条 1px 克莱因蓝细签） */
 .section-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: 24px;
-  padding-bottom: 24px;
-  border-bottom: 1.5px solid var(--ikb);
-  box-shadow: 0 3px 0 -2px var(--accent-ikb);
-  margin-bottom: 0;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ink);
+  box-shadow: 0 5px 0 -4px var(--accent-ikb);
+  margin-bottom: 8px;
 }
 
 .section-label {
-  font-size: 0.75rem;
-  color: var(--ikb-muted);
+  font-size: 0.72rem;
+  color: var(--accent-ikb);
   margin-bottom: 8px;
   display: block;
 }
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.08;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
 }
 
-/* 分类筛选按钮 */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -383,23 +397,24 @@ a {
 
 .filter-btn {
   background: transparent;
-  color: var(--ikb);
-  border: 1px solid var(--ikb);
-  padding: 7px 14px;
+  color: var(--ink-muted);
+  border: 1px solid var(--ink-rule);
+  padding: 6px 14px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
 .filter-btn:hover,
 .filter-btn.active {
-  background: var(--ikb);
-  color: var(--white);
+  border-color: var(--accent-ikb);
+  color: var(--accent-ikb);
+  background: rgba(0, 47, 167, 0.04);
 }
 
-/* 瑞士网格项目列表（悬停整行硬反转：白底蓝字 → 蓝底白字） */
+/* 馆藏铭牌行：平时沉静典籍风，悬停左侧亮起克莱因蓝书签竖边 */
 .works-list {
   display: flex;
   flex-direction: column;
@@ -407,53 +422,48 @@ a {
 
 .work-row {
   display: grid;
-  grid-template-columns: 72px 1.2fr 1.5fr 140px;
+  grid-template-columns: 76px 1.2fr 1.5fr 140px;
   gap: 24px;
   align-items: start;
-  padding: 32px 20px;
-  border-bottom: 1px solid var(--ikb-line);
-  transition: background-color 0.18s ease, color 0.18s ease;
+  padding: 34px 22px;
+  border-bottom: 1px solid var(--ink-rule);
+  box-shadow: inset 0 0 0 var(--accent-ikb);
+  transition: background-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .work-row:hover {
-  background: var(--ikb);
-  color: var(--marble);
-  border-bottom-color: var(--accent-ikb);
+  background: var(--stone-hover);
+  box-shadow: inset 3px 0 0 var(--accent-ikb);
 }
 
 .work-id {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: 500;
   color: var(--accent-ikb);
-  opacity: 0.9;
-  padding-top: 4px;
-}
-
-.work-row:hover .work-id,
-.work-row:hover .work-sub,
-.work-row:hover .work-desc {
-  color: var(--white);
-  opacity: 0.92;
+  letter-spacing: 0.04em;
 }
 
 .work-title {
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 4px;
+  color: var(--ink);
 }
 
 .work-sub {
   font-size: 0.88rem;
-  color: var(--ikb-muted);
+  color: var(--ink-muted);
 }
 
 .work-desc {
   font-size: 0.92rem;
-  line-height: 1.7;
-  color: var(--ikb-muted);
-  margin-bottom: 14px;
+  color: var(--ink-muted);
+  line-height: 1.75;
+  margin-bottom: 10px;
 }
 
 .work-tags {
@@ -464,157 +474,72 @@ a {
 
 .tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 3px 8px;
-  border: 1px solid var(--ikb-line);
-  transition: border-color 0.18s ease, color 0.18s ease;
-}
-
-.work-row:hover .tag {
-  border-color: var(--white-line);
-  color: var(--white);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border: 1px solid var(--ink-rule);
+  color: var(--ink-muted);
 }
 
 .work-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
   text-align: right;
-  font-size: 0.72rem;
 }
 
 .work-badge {
-  padding: 3px 8px;
-  border: 1px solid currentColor;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.work-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent-ikb);
+  display: inline-block;
 }
 
 .work-arrow {
-  font-size: 1.25rem;
-  line-height: 1;
-  transition: transform 0.18s ease;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .work-row:hover .work-arrow {
-  transform: translate(4px, -4px);
+  color: var(--accent-ikb);
+  transform: translate(2px, -2px);
 }
 
 /* ============================================================
-   BAND 03: 硬切双栏撞色 —— 原则 / 关于（左蓝右白不对称切分）
-   ============================================================ */
-.split-band {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr;
-  border-top: 2px solid var(--ikb);
-}
-
-.split-left {
-  background: var(--ikb);
-  color: var(--white);
-  padding: clamp(56px, 8vw, 104px) var(--pad-x);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-}
-
-.split-left h2 {
-  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-
-.split-left p {
-  font-size: 0.98rem;
-  line-height: 1.8;
-  color: var(--white-muted);
-  max-width: 420px;
-}
-
-.split-right {
-  background: var(--white);
-  color: var(--ikb);
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-}
-
-.principle-item {
-  padding: clamp(28px, 4vw, 48px) var(--pad-x);
-  border-bottom: 1px solid var(--ikb-line);
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.principle-item:last-child {
-  border-bottom: none;
-}
-
-.principle-num {
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding-top: 3px;
-}
-
-.principle-item h3 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-  letter-spacing: -0.01em;
-}
-
-.principle-item p {
-  font-size: 0.92rem;
-  color: var(--ikb-muted);
-  line-height: 1.7;
-}
-
-/* ============================================================
-   BAND 04: 底部黑曜石压轴 × 流金暗蓝代码波纹 Footer
+   BAND 03: 底部尾页（沉稳深石灰岩 × 右侧雕像剪影呼应）
    ============================================================ */
 .site-footer {
   position: relative;
-  background-color: #141210;
-  background-image:
-    radial-gradient(ellipse 65% 50% at 80% 70%, rgba(158, 124, 68, 0.14) 0%, transparent 64%),
-    radial-gradient(ellipse 40% 40% at 15% 25%, rgba(0, 47, 167, 0.16) 0%, transparent 60%);
-  color: var(--marble);
-  padding-top: clamp(64px, 10vh, 112px);
+  background-color: #dfd5c2;
+  color: var(--ink);
+  padding-top: clamp(64px, 9vh, 108px);
   padding-bottom: 40px;
   overflow: hidden;
 }
 
-.site-footer .btn-ghost-white {
-  color: var(--marble);
-  border-color: var(--gold);
-}
-
-.site-footer .btn-ghost-white:hover {
-  background: var(--accent-ikb);
-  border-color: var(--accent-ikb);
-  color: var(--marble);
-}
-
-.footer-motif {
+.footer-sculpture {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right bottom;
+  left: -8vw;
+  top: -28%;
+  width: min(680px, 55vw);
+  height: auto;
   pointer-events: none;
-  opacity: 0.85;
-}
-
-.footer-big {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 7.2vw, 6.2rem);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 0.94;
+  opacity: 0.20;
+  transform: scaleX(-1);
+  mix-blend-mode: multiply;
+  z-index: 1;
 }
 
 .site-footer .container {
@@ -628,15 +553,17 @@ a {
   justify-content: space-between;
   align-items: flex-end;
   gap: 32px;
-  padding-bottom: 48px;
-  border-bottom: 1px solid var(--white-line);
+  padding-bottom: 44px;
+  border-bottom: 1px solid var(--ink-rule);
 }
 
 .footer-big {
-  font-size: clamp(2.4rem, 7vw, 6rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.96;
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 7vw, 5.8rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 0.94;
+  color: var(--ink);
 }
 
 .footer-links {
@@ -646,13 +573,22 @@ a {
 }
 
 .footer-bottom {
-  padding-top: 24px;
+  padding-top: 22px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.75rem;
-  color: var(--white-muted);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.palette-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--accent-ikb);
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 /* ============================================================
@@ -667,10 +603,16 @@ a {
     justify-content: flex-start;
   }
 
+  .hero-sculpture {
+    width: 92vw;
+    opacity: 0.34;
+    right: -18vw;
+  }
+
   .work-row {
-    grid-template-columns: 48px 1fr;
+    grid-template-columns: 52px 1fr;
     gap: 14px 16px;
-    padding: 24px 12px;
+    padding: 26px 14px;
   }
 
   .work-col-desc,
@@ -684,10 +626,6 @@ a {
     justify-content: space-between;
     text-align: left;
     padding-top: 8px;
-  }
-
-  .split-band {
-    grid-template-columns: 1fr;
   }
 }
 
