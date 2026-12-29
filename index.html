@@ -12,9 +12,9 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+SC:wght@400;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
   <style>
-    .empty-state {
+.empty-state {
       display: grid;
       grid-template-columns: 72px 1fr auto;
       gap: 24px;
@@ -40,10 +40,11 @@
         padding: 36px 8px;
       }
     }
-  </style>
+
+</style>
 </head>
 <body>
-  <!-- 顶部导航（克莱因蓝吸顶） -->
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand mono">
@@ -57,7 +58,6 @@
     </div>
   </header>
 
-  <!-- BAND 01: 暖石灰岩首屏 × 右侧阿芙罗狄忒浮雕退景 -->
   <section id="top" class="band-blue">
     <img
       class="hero-sculpture"
@@ -91,7 +91,6 @@
     </div>
   </section>
 
-  <!-- BAND 02: 暖奶油白底 × 纯白阿芙罗狄忒盲压阴刻 —— 作品目录 -->
   <main id="works" class="band-white section">
     <img
       class="paper-deboss"
@@ -112,7 +111,6 @@
     </div>
   </main>
 
-  <!-- BAND 03: 沉稳暖石灰岩尾页 × 左侧雕像剪影呼应 -->
   <footer id="links" class="site-footer">
     <img
       class="footer-sculpture"
@@ -133,10 +131,10 @@
     </div>
   </footer>
 
-  <script src="./data.js?v=5"></script>
-  <script src="./wave.js?v=5"></script>
+  <script src="./data.js?v=6"></script>
+  <script src="./wave.js?v=6"></script>
   <script>
-    (function () {
+(function () {
       const D = window.SITE_DATA;
       if (!D) return;
 
@@ -234,7 +232,6 @@
         )
         .join("");
 
-      // 滚出首屏蓝色区后给导航栏补克莱因蓝底，保证在暖奶油白区也清晰
       const header = document.querySelector(".site-header");
       const heroSec = document.getElementById("top");
       function updateHeader() {
@@ -244,6 +241,7 @@
       window.addEventListener("scroll", updateHeader, { passive: true });
       updateHeader();
     })();
-  </script>
+
+</script>
 </body>
 </html>
