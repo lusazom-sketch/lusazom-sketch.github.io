@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F8F6">
+<title>幸福里智慧社区 — 物业综合服务门户</title>
+<style>
+:root {
+  --bg: #F5F8F6;
+  --fg: #18231E;
+  --accent: #0D7C66;
+  --warn: #C93B2B;
+  --d: 0;
+  --card: color-mix(in srgb, var(--bg) 74%, #ffffff);
+  --line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 62%, transparent);
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+  transition: background-color 0.25s linear, color 0.25s linear;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* 噪点与暗角滤镜层（随深入度显现） */
+.fx-grain, .fx-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+.fx-grain {
+  opacity: calc(max(0, var(--d) - 0.28) * 0.22);
+  background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 0);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+.fx-vignette {
+  opacity: calc(max(0, var(--d) - 0.18) * 1.15);
+  background: radial-gradient(circle at 50% 45%, transparent 32%, rgba(0,0,0,0.88) 100%);
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+section { position: relative; }
+
+/* ---------- 顶部导航栏（PC + PE 双端自适应） ---------- */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 80;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  transition: background 0.4s;
+}
+.brand-mark svg { width: 18px; height: 18px; }
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 26px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.nav-links a { transition: color 0.2s; }
+.nav-links a:hover { color: var(--fg); }
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.sound-btn:active { transform: scale(0.97); }
+.sound-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.sound-btn.on .sound-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.cta-mini {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 移动端实时公告滚动状态条（保证手机端也能看到文案异化） */
+.status-bar {
+  margin-top: 62px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.status-bar .wrap {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  flex-wrap: wrap;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #17A36B;
+  animation: pulseDot 2.2s infinite;
+}
+body.deep .live-dot { background: #C93B2B; }
+@keyframes pulseDot {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* ---------- 通用排版 ---------- */
+.sec { padding: 84px 0; }
+.kicker {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: clamp(32px, 5.2vw, 54px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+h1 em { font-style: normal; color: var(--accent); }
+h2 {
+  font-size: clamp(24px, 3.8vw, 38px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.lead {
+  font-size: clamp(15px, 1.8vw, 17.5px);
+  color: var(--muted);
+  max-width: 600px;
+}
+.center { text-align: center; }
+.center .lead { margin-inline: auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s, background 0.3s;
+}
+.btn:active { transform: scale(0.98); }
+.btn.ghost {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+
+/* ---------- HERO 社区首屏 ---------- */
+.hero { padding: 54px 0 72px; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 40px;
+  align-items: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.badge b {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+/* 小区视觉卡片（纯SVG建筑 + 智慧数据看板） */
+.estate-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: 0 20px 50px -28px rgba(10,35,28,0.28);
+}
+.estate-sky {
+  position: relative;
+  height: 230px;
+  background: linear-gradient(180deg, #CFECE2 0%, #EBF6F1 68%, #D4E6DC 100%);
+  transition: background 0.8s;
+  overflow: hidden;
+}
+body.corrupted .estate-sky {
+  background: linear-gradient(180deg, #0D0606 0%, #240D0B 72%, #110909 100%);
+}
+.estate-svg { width: 100%; height: 100%; display: block; }
+.estate-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+}
+.stat-cell {
+  padding: 15px 12px;
+  text-align: center;
+  border-right: 1px solid var(--line);
+}
+.stat-cell:last-child { border-right: 0; }
+.stat-num {
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.stat-num.alert { color: #C93B2B; }
+.stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- 便民快捷服务网格 ---------- */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 34px;
+}
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 18px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.q-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.q-ico {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  display: grid; place-items: center;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+.q-card h3 { font-size: 16px; margin-bottom: 5px; }
+.q-card p { font-size: 13.5px; color: var(--muted); }
+
+/* ---------- 物业通知公告（手风琴，移动端极好用） ---------- */
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 32px;
+}
+.notice-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.notice-head {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.notice-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+}
+.tag.urgent {
+  background: rgba(196, 48, 35, 0.14);
+  color: #B8291E;
+}
+.notice-title { font-size: 16px; font-weight: 700; }
+.notice-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.notice-arrow { font-size: 14px; color: var(--muted); transition: transform 0.25s; flex-shrink: 0; }
+.notice-item.open .notice-arrow { transform: rotate(180deg); }
+.notice-body {
+  display: none;
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.notice-item.open .notice-body { display: block; }
+.notice-body p { margin-top: 12px; }
+.notice-body .odd {
+  color: var(--fg);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+.stamp-wrap {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+}
+
+/* ---------- 4号楼电梯实时维保面板 ---------- */
+.split {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 32px;
+  align-items: start;
+  margin-top: 32px;
+}
+.elev-panel {
+  background: #141715;
+  color: #E3EAE5;
+  border-radius: 20px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 24px 55px -24px rgba(0,0,0,0.55);
+}
+.elev-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #8CA095;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.elev-screen {
+  margin: 18px 0;
+  background: #080A09;
+  border: 1px solid #242B27;
+  border-radius: 14px;
+  padding: 22px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 14px;
+}
+.led-floor {
+  font-family: var(--mono);
+  font-size: clamp(46px, 9vw, 68px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #FF4A3D;
+  text-shadow: 0 0 18px rgba(255, 74, 61, 0.55);
+  line-height: 1;
+}
+.led-meta {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #B4C2BA;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.led-meta b { color: #fff; }
+.led-meta .err { color: #FF594A; }
+.elev-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.elev-btn {
+  flex: 1;
+  min-width: 120px;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: #E3EAE5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.elev-btn:active { background: rgba(255,255,255,0.14); }
+.elev-log-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+}
+.elev-log-box h3 { font-size: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; }
+.log-table { display: flex; flex-direction: column; gap: 10px; }
+.log-row {
+  display: grid;
+  grid-template-columns: 72px 58px 1fr;
+  gap: 10px;
+  font-size: 13.5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.log-row:first-child { border-top: 0; padding-top: 0; }
+.log-time { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.log-fl { font-family: var(--mono); font-weight: 700; }
+.log-row.bad .log-fl, .log-row.bad .log-desc { color: #B5261A; font-weight: 600; }
+
+/* ---------- 业主互助论坛 ---------- */
+.forum-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 32px;
+}
+.post-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.post-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.post-user b { color: var(--fg); font-size: 14px; }
+.post-txt { font-size: 14.5px; }
+.post-reply {
+  margin-top: auto;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 2px solid var(--accent);
+}
+.post-reply b { color: var(--fg); }
+.folded {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #A62B20;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+/* ---------- 单元门猫眼/夜视监控 Canvas ---------- */
+.cam-shell {
+  max-width: 780px;
+  margin: 32px auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: #070B08;
+  box-shadow: 0 26px 70px -20px rgba(0,0,0,0.75);
+}
+.cam-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: #0E1410;
+  color: #9EB5A3;
+  font-family: var(--mono);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #FF4C3B;
+  font-weight: 700;
+}
+.rec-badge i {
+  width: 8px; height: 8px; border-radius: 50%; background: #FF4C3B;
+  display: inline-block; animation: blinkRec 1.1s steps(2) infinite;
+}
+@keyframes blinkRec { 50% { opacity: 0; } }
+.cam-stage { position: relative; aspect-ratio: 16 / 9; background: #040705; }
+#camCanvas { width: 100%; height: 100%; display: block; }
+.cam-overlay-msg {
+  position: absolute;
+  left: 14px; bottom: 12px; right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(186, 224, 195, 0.88);
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+.cam-feed-log {
+  padding: 12px 16px;
+  background: #0A0E0B;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #8BA191;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+.cam-feed-log .warn-line { color: #E25344; }
+
+/* ---------- 在线报修陷阱表单 ---------- */
+.form-card {
+  max-width: 600px;
+  margin: 30px auto 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 22px;
+  text-align: left;
+}
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; color: var(--muted); }
+.field input, .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  font-size: 15px;
+  outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip-btn {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip-btn.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.receipt {
+  display: none;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(155, 22, 14, 0.16);
+  border: 1px solid rgba(210, 48, 36, 0.55);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #F0C9C4;
+}
+.receipt.show { display: block; animation: fadeIn 0.45s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 深夜门禁终端日志 ---------- */
+.term-sec { min-height: 170vh; padding: 0; }
+.term-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.term-box {
+  width: min(700px, 100%);
+  background: #070606;
+  border: 1px solid rgba(190, 40, 30, 0.35);
+  border-radius: 14px;
+  padding: 22px 20px;
+  font-family: var(--mono);
+  font-size: clamp(12.5px, 2.6vw, 14.5px);
+  line-height: 1.9;
+  color: #B7B0A8;
+  box-shadow: 0 0 60px -20px rgba(180, 20, 15, 0.38);
+}
+.term-head {
+  font-size: 11.5px;
+  color: #776D66;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+.t-line { opacity: 0; transform: translateY(4px); transition: opacity 0.35s, transform 0.35s; }
+.t-line.on { opacity: 1; transform: none; }
+.t-line.red { color: #E23B2E; font-weight: 700; }
+.t-line.dim { color: #6E6862; }
+
+/* ---------- 防盗门猫眼终幕 ---------- */
+.peep-sec { min-height: 145vh; padding: 0; }
+.peep-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  gap: 24px;
+}
+.peep-ring {
+  position: relative;
+  width: min(290px, 72vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #181410 0%, #070505 70%, #000 100%);
+  border: 12px solid #1C1917;
+  box-shadow:
+    inset 0 0 36px 14px #000,
+    0 0 0 2px #2D2824,
+    0 0 80px -12px rgba(175, 28, 18, 0.45);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+#peepCanvas { width: 100%; height: 100%; display: block; }
+.peep-hint {
+  font-size: 13px;
+  color: #7D736C;
+  font-family: var(--mono);
+}
+.end-copy {
+  max-width: 520px;
+  font-family: var(--serif);
+  font-size: clamp(19px, 4.4vw, 27px);
+  line-height: 1.65;
+  color: #D2C7BC;
+}
+.end-copy strong { color: #D92B21; font-weight: 700; display: block; margin-top: 10px; }
+
+footer {
+  padding: 46px 20px 64px;
+  text-align: center;
+  font-size: 13px;
+  color: #736B64;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.back-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.back-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: #D9CFC5;
+  font-size: 14px;
+  cursor: pointer;
+}
+.back-btn.reset-btn { display: none; border-color: rgba(217,43,33,0.45); color: #E28880; }
+body.corrupted .back-btn.reset-btn { display: inline-flex; align-items: center; }
+
+/* 里世界返回顶部的悬浮恢复按钮 */
+.reset-float {
+  position: fixed;
+  right: 14px; bottom: 16px;
+  z-index: 85;
+  display: none;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(15, 9, 9, 0.88);
+  border: 1px solid rgba(217, 43, 33, 0.55);
+  color: #E7B3AE;
+  font-size: 12.5px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+body.corrupted .reset-float { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- 手机端 PE 专项适配 ---------- */
+@media (max-width: 820px) {
+  .nav-links { display: none; }
+  .cta-mini { display: none; }
+  .hero { padding: 34px 0 54px; }
+  .hero-grid, .split, .forum-grid { grid-template-columns: 1fr; }
+  .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  .sec { padding: 62px 0; }
+  .estate-sky { height: 195px; }
+  .elev-screen { flex-direction: column; text-align: center; }
+  .log-row { grid-template-columns: 62px 48px 1fr; font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .brand span { font-size: 15.5px; }
+  .sound-btn { font-size: 12px; padding: 0 10px; }
+  .quick-grid { gap: 10px; }
+  .q-card { padding: 15px 13px; }
+}
+</style>
+</head>
+<body>
+
+<div class="fx-grain"></div>
+<div class="fx-vignette"></div>
+
+<!-- 顶部导航 -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5 9.5V20h14V9.5"></path>
+          <rect x="9.5" y="13" width="5" height="7" fill="#fff" stroke="none" opacity="0.9"></rect>
+        </svg>
+      </span>
+      <span id="brandTitle">幸福里智慧社区</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#notices" id="nav1">社区公告</a></li>
+      <li><a href="#elevator" id="nav2">电梯维保</a></li>
+      <li><a href="#forum" id="nav3">业主社区</a></li>
+      <li><a href="#cam" id="nav4">安防监控</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="sound-btn" id="soundBtn" type="button">
+        <span class="sound-dot"></span>
+        <span id="soundLabel">环境音：关</span>
+      </button>
+      <a href="#repair" class="cta-mini" id="navCta">在线报修</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 顶部物业滚动状态条（PC与手机均可见） -->
+<div class="status-bar">
+  <div class="wrap">
+    <span class="status-pill"><span class="live-dot"></span><span id="barStatus">园区运行正常 · 今日宜居指数 98</span></span>
+    <span id="barTime" style="font-family:var(--mono)">物业值班热线 24H 在线</span>
+  </div>
+</div>
+
+<!-- 1. HERO 首屏 -->
+<section id="top" class="hero" data-bg="#F5F8F6" data-fg="#18231E" data-ac="#0D7C66" data-d="0">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="badge"><b id="heroBadgeTag">智慧物业 4.2</b><span id="heroBadgeTxt">二期门禁人脸识别已全面升级</span></div>
+      <h1 id="heroTitle">幸福里，让每一次归家都<em>充满安心。</em></h1>
+      <p class="lead" id="heroLead">统一发布本小区停水停电公告、电梯维保记录、业主便民报修与智慧安防状态。24 小时守候每一盏亮着的灯。</p>
+      <div class="hero-actions">
+        <a href="#notices" class="btn" id="heroBtn1">查看最新通知</a>
+        <button type="button" class="btn ghost" id="heroSoundBtn">♪ 开启园区环境音（推荐）</button>
+      </div>
+      <p class="hero-note" id="heroNote">* 支持电脑端与手机端免登录浏览，实时同步 1-4 号楼门禁与物业中控。</p>
+    </div>
+
+    <div class="estate-card">
+      <div class="estate-sky">
+        <svg class="estate-svg" viewBox="0 0 460 230" preserveAspectRatio="xMidYMax slice" id="estateSvg">
+          <!-- 太阳 / 血月 -->
+          <circle id="svgSun" cx="385" cy="50" r="24" fill="#FFE6A8"></circle>
+          <!-- 远楼 -->
+          <rect x="30" y="96" width="76" height="134" rx="4" fill="#9BB8AE" class="bldg"></rect>
+          <rect x="336" y="88" width="90" height="142" rx="4" fill="#92B0A6" class="bldg"></rect>
+          <!-- 主楼 4号楼 -->
+          <rect x="132" y="42" width="178" height="188" rx="6" fill="#FFFFFF" stroke="#C5D8D0" stroke-width="2" id="mainBldg"></rect>
+          <rect x="132" y="42" width="178" height="14" rx="4" fill="#0D7C66" id="mainRoof"></rect>
+          <!-- 窗户阵列（JS动态控制里世界异变） -->
+          <g id="svgWindows">
+            <rect x="154" y="72" width="26" height="22" rx="3" fill="#D5ECE4"></rect>
+            <rect x="193" y="72" width="26" height="22" rx="3" fill="#FFF3C7"></rect>
+            <rect x="232" y="72" width="26" height="22" rx="3" fill="#D5ECE4"></rect>
+            <rect x="271" y="72" width="22" height="22" rx="3" fill="#D5ECE4"></rect>
+
+            <rect x="154" y="108" width="26" height="22" rx="3" fill="#FFF3C7"></rect>
+            <rect x="193" y="108" width="26" height="22" rx="3" fill="#D5ECE4"></rect>
+            <rect x="232" y="108" width="26" height="22" rx="3" fill="#FFF3C7"></rect>
+            <rect x="271" y="108" width="22" height="22" rx="3" fill="#D5ECE4"></rect>
+
+            <rect x="154" y="144" width="26" height="22" rx="3" fill="#D5ECE4"></rect>
+            <rect x="193" y="144" width="26" height="22" rx="3" fill="#D5ECE4"></rect>
+            <rect x="232" y="144" width="26" height="22" rx="3" fill="#FFF3C7"></rect>
+            <rect x="271" y="144" width="22" height="22" rx="3" fill="#D5ECE4"></rect>
+          </g>
+          <!-- 里世界隐藏窗内人影（初始透明） -->
+          <g id="windowFigure" opacity="0">
+            <circle cx="206" cy="117" r="4.5" fill="#090505"></circle>
+            <path d="M199 130c1-6 13-6 14 0z" fill="#090505"></path>
+          </g>
+          <!-- 单元门与绿植 -->
+          <rect x="200" y="186" width="42" height="44" rx="3" fill="#2A463D" id="mainDoor"></rect>
+          <circle cx="96" cy="212" r="24" fill="#6AA88F" class="tree"></circle>
+          <circle cx="352" cy="215" r="26" fill="#5D9A82" class="tree"></circle>
+          <rect x="0" y="220" width="460" height="12" fill="#7CA896" class="ground"></rect>
+        </svg>
+      </div>
+      <div class="estate-stats">
+        <div class="stat-cell">
+          <div class="stat-num" id="statHouses">428 户</div>
+          <div class="stat-lbl" id="statHousesLbl">在册常住户</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="statGate">正常</div>
+          <div class="stat-lbl">单元门禁</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="statDuty">在岗</div>
+          <div class="stat-lbl" id="statDutyLbl">夜间巡逻</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 便民入口 -->
+  <div class="wrap">
+    <div class="quick-grid">
+      <a href="#notices" class="q-card">
+        <div class="q-ico">📢</div>
+        <h3 id="q1t">停水停电公告</h3>
+        <p id="q1p">水箱清洗、检修与临时提示实时送达。</p>
+      </a>
+      <a href="#elevator" class="q-card">
+        <div class="q-ico">🛗</div>
+        <h3 id="q2t">电梯安全监控</h3>
+        <p id="q2p">4 栋 8 台客梯运行状态与维保台账。</p>
+      </a>
+      <a href="#forum" class="q-card">
+        <div class="q-ico">💬</div>
+        <h3 id="q3t">邻里互助圈</h3>
+        <p id="q3p">闲置置换、寻物启事与楼栋沟通版块。</p>
+      </a>
+      <a href="#repair" class="q-card">
+        <div class="q-ico">🔧</div>
+        <h3 id="q4t">24H 极速报修</h3>
+        <p id="q4p">水电门锁一键下单，师傅 15 分钟上门。</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 社区物业通知公告 -->
+<section id="notices" class="sec" data-bg="#EDF2EE" data-fg="#19231E" data-ac="#0E6F5B" data-d="0.14">
+  <div class="wrap">
+    <span class="kicker">社区政务与物业公示</span>
+    <h2 id="noticeH2">近期小区通知公告</h2>
+    <p class="lead">点击任意公告条可展开全文。请各位业主留意居家用水用电与夜间入户安全。</p>
+
+    <div class="notice-list">
+      <article class="notice-item open">
+        <button class="notice-head" type="button">
+          <div>
+            <div class="notice-meta">
+              <span class="tag">常规维护</span>
+              <span class="notice-date">2026-11-21</span>
+            </div>
+            <div class="notice-title" id="n1Title">关于本周三上午二期二次供水水箱清洗的停水通知</div>
+          </div>
+          <span class="notice-arrow">▼</span>
+        </button>
+        <div class="notice-body" id="n1Body">
+          <p>尊敬的幸福里业主：为保障冬季饮用水水质达标，物业工程部将于本周三 09:00—11:30 对 2、3、4 号楼屋顶高位水箱进行例行冲洗消毒，期间高区住户将暂停供水，请提前做好储水准备。</p>
+          <p>恢复供水初期如出现短暂水体发白属正常微小气泡现象，放水 1 分钟即可恢复清澈。感谢您的理解与配合。</p>
+        </div>
+      </article>
+
+      <article class="notice-item open">
+        <button class="notice-head" type="button">
+          <div>
+            <div class="notice-meta">
+              <span class="tag">地库提示</span>
+              <span class="notice-date">2026-11-22</span>
+            </div>
+            <div class="notice-title">地下车库 B2 层环氧地坪修补及局部照明检修提示</div>
+          </div>
+          <span class="notice-arrow">▼</span>
+        </button>
+        <div class="notice-body">
+          <p>本周五起物业将对地下二层西区通道进行防滑漆补刷作业，请车主按临时雪糕筒绕行。</p>
+          <p class="odd">补充说明：请勿在 B2 层 044 号车位附近久留或向车窗内张望。经物业核查，该车位自交房以来从未售出或出租，但近期监控多次拍到该处停有一辆无牌黑色轿车，且每晚 23:00 后车内阅读灯会自行亮起。</p>
+        </div>
+      </article>
+
+      <article class="notice-item open">
+        <button class="notice-head" type="button">
+          <div>
+            <div class="notice-meta">
+              <span class="tag urgent">重要安全提醒</span>
+              <span class="notice-date">2026-11-24</span>
+            </div>
+            <div class="notice-title">关于近期 4 号楼夜间楼道声控灯异常及凌晨敲门声的温馨提示</div>
+          </div>
+          <span class="notice-arrow">▼</span>
+        </button>
+        <div class="notice-body">
+          <p>尊敬的各位业主：近期陆续收到 4 号楼多位住户反馈，称凌晨 02:14 左右听到防盗门外传来三轻两重的敲门声，且楼道声控灯同步熄灭。物业安保夜间巡查暂未发现可疑外来人员，初步研判系高层风井气流共振引起。</p>
+          <p class="odd">物业服务中心郑重提示：如您在深夜听见门外有人呼唤您的姓名，哪怕声音与您的同住家人、邻居或本物业管家完全一致，在透过猫眼确认对方双脚确实踩在地面上之前，请绝对不要开启防盗门，亦不要隔门应答“谁啊”。</p>
+          <div class="stamp-wrap">
+            <span>幸福里物业服务中心宣</span>
+            <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="28" fill="none" stroke="#B8291E" stroke-width="2.2" opacity="0.82"></circle>
+              <circle cx="32" cy="32" r="23" fill="none" stroke="#B8291E" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.7"></circle>
+              <polygon points="32,19 35,28 44,28 37,34 39,43 32,37 25,43 27,34 20,28 29,28" fill="#B8291E" opacity="0.8"></polygon>
+              <text x="32" y="54" text-anchor="middle" font-size="7.5" fill="#B8291E" font-weight="700">物业专用章</text>
+            </svg>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 4号楼电梯实时维保面板 -->
+<section id="elevator" class="sec" data-bg="#D7DDD8" data-fg="#191F1C" data-ac="#235746" data-d="0.32">
+  <div class="wrap">
+    <span class="kicker">特种设备联网监测</span>
+    <h2>4 号楼 2 号客梯 · 实时运行台账</h2>
+    <p class="lead">本小区 4 号楼地上 18 层，地下 2 层（B1/B2 车库）。以下数据每 3 秒自动同步自轿厢主板。</p>
+
+    <div class="split">
+      <div class="elev-panel">
+        <div class="elev-top">
+          <span>ELEVATOR #04-B · 联网中</span>
+          <span id="elevClock">--:--:--</span>
+        </div>
+        <div class="elev-screen">
+          <div class="led-floor" id="ledFloor">12F</div>
+          <div class="led-meta">
+            <div>运行方向：<b id="ledDir">▼ 下行</b></div>
+            <div>轿门状态：<b id="ledDoor">闭合</b></div>
+            <div>实时载荷：<b id="ledWeight">0 kg</b></div>
+            <div>轿厢内人数：<b id="ledPeople">0 人（红外）</b></div>
+          </div>
+        </div>
+        <div class="elev-controls">
+          <button type="button" class="elev-btn" id="elevRefresh">手动校准楼层</button>
+          <button type="button" class="elev-btn" id="elevAlarm">查看轿厢备注</button>
+        </div>
+        <p id="elevMemo" style="margin-top:12px;font-size:12.5px;color:#93A39A;font-family:var(--mono);min-height:20px;"></p>
+      </div>
+
+      <div class="elev-log-box">
+        <h3><span>近期异常停靠记录</span><span style="font-size:12px;color:var(--muted);font-family:var(--mono)">4号楼共有地下 2 层</span></h3>
+        <div class="log-table">
+          <div class="log-row">
+            <span class="log-time">昨日 21:08</span>
+            <span class="log-fl">14F</span>
+            <span class="log-desc">常规上下客，载荷 68 kg，门机正常闭合。</span>
+          </div>
+          <div class="log-row">
+            <span class="log-time">今日 01:44</span>
+            <span class="log-fl">B2</span>
+            <span class="log-desc">无人呼叫自动下行至地下二层，平层开门 12 秒，载荷无变化。</span>
+          </div>
+          <div class="log-row bad">
+            <span class="log-time">今日 02:14</span>
+            <span class="log-fl">-3F</span>
+            <span class="log-desc">越程停靠未知楼层（井道下方无设计楼层）。轿门保持开启 47 秒，红外显示无人进入，但载荷读数由 0 kg 上升至 64 kg。</span>
+          </div>
+          <div class="log-row bad">
+            <span class="log-time">今日 02:16</span>
+            <span class="log-fl" id="yourFloorLog">你所在层</span>
+            <span class="log-desc">轿厢上行停靠后开门 6 秒，载荷归零。维保员张建国已于今早提交离职申请，工单仅留一句话：“如果电梯自己停在 -3，背对门数到十，千万别看轿厢不锈钢反光里的自己。”</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 业主互助论坛 -->
+<section id="forum" class="sec" data-bg="#AEACA4" data-fg="#181614" data-ac="#7E3024" data-d="0.50">
+  <div class="wrap">
+    <span class="kicker">幸福里业主社区</span>
+    <h2>邻里近况与失物交流</h2>
+    <p class="lead">和谐邻里，守望相助。部分涉及未核实传闻的发言将由社区管家自动折叠。</p>
+
+    <div class="forum-grid">
+      <div class="post-card">
+        <div class="post-user"><b>1-1204 林阿姨</b><span>3 天前</span></div>
+        <div class="post-txt">请问物业今年暖气试压是什么时候呀？顺便夸一下昨晚在楼下帮我拎菜的保安小伙子，特别热心，就是脸色白得有点吓人，多穿点衣服别感冒了。</div>
+        <div class="post-reply"><b>物业官号回复：</b>林阿姨您好，我司夜班保安仅负责东门岗亭值守，4 号楼与 1 号楼单元门口昨晚并未排班。您方便描述一下那位男士的工牌编号吗？</div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-user"><b>4-202 业主</b><span>昨天 02:27</span></div>
+        <div class="post-txt">302 的邻居在群里吗？？大晚上两点多能不能别在客厅来回拖实木椅子了，声音沉得像拖麻袋，孩子都被吵醒哭了。</div>
+        <div class="post-reply"><b>物业官号回复：</b>您好，经系统核实 4 号楼 302 室自 2023 年底起一直空置，水电燃气均已拆表停供。请勿轻信楼板传声，早点拉紧窗帘休息。<br><span style="color:#8F1D14;display:block;margin-top:6px;"><b>4-202 追评（02:31）：</b>那现在贴在我卧室天花板上敲“三长两短”的是什么东西？</span></div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-user"><b>匿名业主</b><span>刚刚</span></div>
+        <div class="post-txt">刚才下楼倒垃圾，无意间抬头数了一下小区楼栋。幸福里不是一共只有 4 栋住宅楼吗？为什么 4 号楼后面那堵围墙外面，今晚多出了一栋一模一样的楼，整栋楼只有一扇窗户亮着屏幕的蓝光？</div>
+        <div class="post-reply">
+          <div class="folded">[该动态因违反《幸福里宜居公约》第 7 条已被自动隐藏]</div>
+          <div style="margin-top:6px;color:#781A13;">管家提醒：那扇亮着蓝光的窗户，正对着您此刻坐的位置。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 单元门夜视实时监控 -->
+<section id="cam" class="sec" data-bg="#5B5955" data-fg="#EAE3DA" data-ac="#A62A1F" data-d="0.66">
+  <div class="wrap center">
+    <span class="kicker">智慧安防 · 24H 云眼演示</span>
+    <h2>门禁高清夜视回传</h2>
+    <p class="lead" id="camLead">采用低照度红外夜视镜头，即便楼道声控灯熄灭，也能清晰捕捉每一处微小移动。</p>
+
+    <div class="cam-shell">
+      <div class="cam-bar">
+        <span class="rec-badge"><i></i><span id="camTag">CAM-04 · 示例走廊 · 演示画面</span></span>
+        <span id="camClock">--:--:--</span>
+      </div>
+      <div class="cam-stage">
+        <canvas id="camCanvas" width="760" height="428"></canvas>
+        <div class="cam-overlay-msg">
+          <span id="camBottomLeft">声控灯状态：待机</span>
+          <span id="camBottomRight">人员计数：0</span>
+        </div>
+      </div>
+      <div class="cam-feed-log" id="camFeedLog">
+        <div>[安防网关] 红外补光已开启 · 帧率 15fps</div>
+        <div id="camLog2">[门禁记录] 检测到当前查看终端：正在识别…</div>
+        <div id="camLog3" class="warn-line" style="display:none">[异常告警] 这不是演示画面。走廊尽头的人影刚才往前走了两步。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 在线报修陷阱表单 -->
+<section id="repair" class="sec" data-bg="#1F1B1A" data-fg="#DDD4C9" data-ac="#B32418" data-d="0.78">
+  <div class="wrap center">
+    <span class="kicker">物业紧急响应</span>
+    <h2>遇到异常？立即提交上门报修</h2>
+    <p class="lead">如遇门锁松动、楼道灯频闪或门外持续异响，请填写下方工单，值班人员将立刻前往您的门口。</p>
+
+    <form class="form-card" id="repairForm">
+      <div class="chip-row" id="issueChips">
+        <button type="button" class="chip-btn active" data-val="防盗门锁舌深夜自行转动">防盗门锁异响</button>
+        <button type="button" class="chip-btn" data-val="楼道声控灯熄灭，门外有人影">门外有人影</button>
+        <button type="button" class="chip-btn" data-val="天花板持续传出拖椅子声">楼上拖椅子声</button>
+        <button type="button" class="chip-btn" data-val="我想离开幸福里">我想搬走</button>
+      </div>
+
+      <div class="field">
+        <label for="fAddr">您的楼栋与房号</label>
+        <input id="fAddr" type="text" value="" placeholder="例如：4号楼 1202室" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fDesc">补充情况说明</label>
+        <textarea id="fDesc" rows="3" placeholder="告诉物业，门外现在是什么声音…"></textarea>
+      </div>
+      <button type="submit" class="btn" style="width:100%" id="submitRepairBtn">提交紧急报修工单</button>
+
+      <div class="receipt" id="repairReceipt"></div>
+    </form>
+  </div>
+</section>
+
+<!-- 7. 深夜门禁终端日志 -->
+<section id="terminal" class="term-sec" data-bg="#0C0808" data-fg="#C4B9AE" data-ac="#BD1D14" data-d="0.90">
+  <div class="term-stick">
+    <div class="term-box">
+      <div class="term-head">
+        <span>XINGFULI_GATE_OS v4.2 // ROOT</span>
+        <span id="termLiveClock">02:14:00</span>
+      </div>
+      <div id="termLines">
+        <div class="t-line dim">[中控] 正在执行深夜常住人口复核……</div>
+        <div class="t-line">[登记] 本栋合法注册户数：428 户</div>
+        <div class="t-line">[扫描] 检测到新的活跃发光屏幕：<span id="tDevice">未知设备</span></div>
+        <div class="t-line">[时间] 本地钟表读数：<span id="tLocalTime">--:--</span> · 门禁已自动转入静音锁定</div>
+        <div class="t-line">[查验] 1号楼 / 2号楼 / 3号楼 ………… 住户均已入睡</div>
+        <div class="t-line">[查验] 你此刻所在的这个房间 ………… 预期人数：1</div>
+        <div class="t-line red">[红外复检] 房间内实际热源数量：2</div>
+        <div class="t-line red">[警告] 刚才你往下滑页面的时候，门外那个人听见了动静。</div>
+        <div class="t-line red">[门禁回执] 不必起身去反锁门。防盗锁舌十分钟前就已经从里面拧开了。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 终幕：防盗门猫眼 -->
+<section id="peephole" class="peep-sec" data-bg="#000000" data-fg="#C6BBB0" data-ac="#CC160C" data-d="1">
+  <div class="peep-stick">
+    <div class="peep-ring" id="peepRing" role="button" tabindex="0" aria-label="防盗门猫眼">
+      <canvas id="peepCanvas" width="320" height="320"></canvas>
+    </div>
+    <div class="peep-hint" id="peepHint">试着凑近（点击或滑动猫眼）看看门外是谁</div>
+    <div class="end-copy" id="endCopy">
+      你透过猫眼往外看的时候，门外面的人，也能看清你的眼睛。
+      <strong>物业费已结清。欢迎永远留在幸福里。</strong>
+    </div>
+  </div>
+</section>
+
+<footer data-bg="#000000" data-fg="#8D837A" data-ac="#CC160C" data-d="1">
+  <p id="footerCopy">© 2026 幸福里智慧社区物业服务中心 · 429/428 户已入住</p>
+  <p style="margin-top:6px;opacity:0.65;">纯虚构模拟恐怖互动网页 · 请放心，门外并没有人（大概吧）</p>
+  <div class="back-actions">
+    <button type="button" class="back-btn" id="backTopBtn">↑ 返回小区首页</button>
+    <button type="button" class="back-btn reset-btn" id="resetBtnFooter">↺ 重置至初始正常状态</button>
+  </div>
+</footer>
+
+<button type="button" class="reset-float" id="resetFloatBtn">↺ 退出里世界 / 恢复初始</button>
+
+<script>
+(() => {
+  /* =========================================================
+     1. 访客设备指纹（仅使用浏览器公开UA与本地时间，营造真实临场感）
+     ========================================================= */
+  function detectDevice() {
+    const ua = navigator.userAgent;
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (/iPhone/i.test(ua)) return '一台 iPhone 手机';
+    if (/iPad/i.test(ua)) return '一台 iPad 平板';
+    if (/Android/i.test(ua)) return '一部安卓手机';
+    if (/Macintosh|Mac OS/i.test(ua)) return '一台 Mac 电脑';
+    if (/Windows/i.test(ua)) return '一台 Windows 电脑';
+    if (/Linux/i.test(ua)) return '一台 Linux 终端';
+    return isTouch ? '一台手持发光屏幕' : '一台桌面显示器';
+  }
+  const DEVICE_STR = detectDevice();
+  const SCREEN_STR = `${window.screen.width}×${window.screen.height}`;
+  const enterTime = Date.now();
+
+  document.getElementById('tDevice').textContent = `${DEVICE_STR} (${SCREEN_STR})`;
+  document.getElementById('camLog2').textContent = `[门禁记录] 正在向 ${DEVICE_STR} 实时回传门外走廊画面`;
+
+  function fmtTime(d = new Date()) {
+    return d.toTimeString().slice(0, 8);
+  }
+  setInterval(() => {
+    const t = fmtTime();
+    const el1 = document.getElementById('elevClock');
+    const el2 = document.getElementById('camClock');
+    const el3 = document.getElementById('termLiveClock');
+    const el4 = document.getElementById('tLocalTime');
+    if (el1) el1.textContent = t;
+    if (el2) el2.textContent = t;
+    if (el3) el3.textContent = t;
+    if (el4) el4.textContent = t.slice(0, 5);
+  }, 1000);
+
+  /* =========================================================
+     2. Web Audio 程序化声学引擎（0外链音频，保护耳朵低增益限幅）
+     ========================================================= */
+  let audioCtx = null;
+  let audioOn = false;
+  let masterGain = null;
+  let windGain = null;
+  let humGain = null;
+  let droneGain = null;
+  let droneOsc1 = null;
+  let droneOsc2 = null;
+  let currentDepth = 0;
+
+  function initAudio() {
+    if (audioCtx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(audioCtx.destination);
+
+    // 粉红噪音缓冲（用于前半段微风与后半段楼道静电/低噪）
+    const bufLen = audioCtx.sampleRate * 3;
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufLen; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      data[i] = (b0 + b1 + b2 + w * 0.015) * 0.6;
+    }
+    const noiseSrc = audioCtx.createBufferSource();
+    noiseSrc.buffer = buf;
+    noiseSrc.loop = true;
+
+    const windFilter = audioCtx.createBiquadFilter();
+    windFilter.type = 'bandpass';
+    windFilter.frequency.value = 420;
+    windFilter.Q.value = 0.7;
+
+    windGain = audioCtx.createGain();
+    windGain.gain.value = 0.08;
+    noiseSrc.connect(windFilter);
+    windFilter.connect(windGain);
+    windGain.connect(masterGain);
+    noiseSrc.start();
+
+    // 中段：老旧楼道日光灯管 100Hz 镇流器微弱电流嗡鸣
+    const humOsc = audioCtx.createOscillator();
+    humOsc.type = 'sawtooth';
+    humOsc.frequency.value = 100;
+    const humFilter = audioCtx.createBiquadFilter();
+    humFilter.type = 'bandpass';
+    humFilter.frequency.value = 200;
+    humFilter.Q.value = 4.5;
+    humGain = audioCtx.createGain();
+    humGain.gain.value = 0.0001;
+    humOsc.connect(humFilter);
+    humFilter.connect(humGain);
+    humGain.connect(masterGain);
+    humOsc.start();
+
+    // 深段：次声压迫双耳微差拍频（44Hz & 45.4Hz）
+    droneOsc1 = audioCtx.createOscillator();
+    droneOsc2 = audioCtx.createOscillator();
+    droneOsc1.type = 'sine';
+    droneOsc2.type = 'triangle';
+    droneOsc1.frequency.value = 44;
+    droneOsc2.frequency.value = 45.4;
+    const droneFilter = audioCtx.createBiquadFilter();
+    droneFilter.type = 'lowpass';
+    droneFilter.frequency.value = 115;
+    droneGain = audioCtx.createGain();
+    droneGain.gain.value = 0.0001;
+    droneOsc1.connect(droneFilter);
+    droneOsc2.connect(droneFilter);
+    droneFilter.connect(droneGain);
+    droneGain.connect(masterGain);
+    droneOsc1.start();
+    droneOsc2.start();
+
+    return true;
+  }
+
+  function updateAudioByDepth(d) {
+    if (!audioOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    // 前半段柔和微风，慢慢淡出
+    const wVol = Math.max(0.012, (1 - d * 1.25) * 0.075);
+    // 中段日光灯嗡鸣
+    const hVol = d > 0.2 ? Math.min(0.045, (d - 0.2) * 0.06) : 0.0001;
+    // 深段低频压迫嗡鸣
+    const drVol = d > 0.42 ? Math.min(0.18, (d - 0.42) * 0.30) : 0.0001;
+
+    windGain.gain.setTargetAtTime(wVol, now, 0.25);
+    humGain.gain.setTargetAtTime(hVol, now, 0.25);
+    droneGain.gain.setTargetAtTime(drVol, now, 0.3);
+    droneOsc2.frequency.setTargetAtTime(45.2 + d * 2.2, now, 0.3);
+  }
+
+  // 物理建模“三声木门/防盗门敲击音效”
+  function playKnockSequence(count = 3) {
+    if (!audioOn || !audioCtx) return;
+    const base = audioCtx.currentTime + 0.04;
+    for (let i = 0; i < count; i++) {
+      const t = base + i * 0.34;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(145 - i * 8, t);
+      osc.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.24, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+    }
+  }
+
+  function toggleAudio() {
+    if (!initAudio()) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    audioOn = !audioOn;
+    const now = audioCtx.currentTime;
+    masterGain.gain.setTargetAtTime(audioOn ? 0.9 : 0.0001, now, 0.2);
+    const btn = document.getElementById('soundBtn');
+    const lbl = document.getElementById('soundLabel');
+    const hBtn = document.getElementById('heroSoundBtn');
+    btn.classList.toggle('on', audioOn);
+    lbl.textContent = audioOn ? '环境音：开' : '环境音：关';
+    if (hBtn) hBtn.textContent = audioOn ? '♪ 园区环境音已开启' : '♪ 开启园区环境音（推荐）';
+    if (audioOn) updateAudioByDepth(currentDepth);
+  }
+  document.getElementById('soundBtn').addEventListener('click', toggleAudio);
+  document.getElementById('heroSoundBtn').addEventListener('click', toggleAudio);
+
+  /* =========================================================
+     3. 滚动驱动色彩平滑坠落 + 导航栏文字偷偷腐化 + 里世界状态机
+     ========================================================= */
+  const sections = [...document.querySelectorAll('section[data-bg], footer[data-bg]')];
+  let corrupted = false;
+
+  function hexToRgb(h) {
+    const v = parseInt(h.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function lerpColor(c1, c2, t) {
+    const a = hexToRgb(c1), b = hexToRgb(c2);
+    const r = Math.round(a[0] + (b[0] - a[0]) * t);
+    const g = Math.round(a[1] + (b[1] - a[1]) * t);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  function applyCorruption() {
+    if (corrupted) return;
+    corrupted = true;
+    document.body.classList.add('corrupted');
+    document.title = '幸福里 — 门已经从里面打开了';
+    document.getElementById('brandTitle').textContent = '幸福里（已封控）';
+    document.getElementById('heroBadgeTag').textContent = '异常入住';
+    document.getElementById('heroBadgeTxt').textContent = '4号楼新增 1 户未登记住户（就是你）';
+    document.getElementById('heroTitle').innerHTML = '幸福里，进来之后就<em>不用再出去了。</em>';
+    document.getElementById('heroLead').textContent = '门禁已自动反锁，电梯已停靠在 -3 层。无论你怎么往回滑，这栋楼里亮着蓝光的那扇窗始终对着你。';
+    document.getElementById('heroBtn1').textContent = '看看门外是谁';
+    document.getElementById('heroBtn1').setAttribute('href', '#peephole');
+    document.getElementById('statHouses').textContent = '429 户';
+    document.getElementById('statHouses').classList.add('alert');
+    document.getElementById('statHousesLbl').textContent = '超员 1 户';
+    document.getElementById('statGate').textContent = '已反锁';
+    document.getElementById('statGate').classList.add('alert');
+    document.getElementById('statDuty').textContent = '在门外';
+    document.getElementById('statDuty').classList.add('alert');
+    document.getElementById('statDutyLbl').textContent = '敲门声持续中';
+    document.getElementById('q1t').textContent = '不要应答敲门声';
+    document.getElementById('q1p').textContent = '哪怕声音像极了你的家人。';
+    document.getElementById('q2t').textContent = '电梯停在 -3F';
+    document.getElementById('q2p').textContent = '背对轿门，别看反光。';
+    document.getElementById('q3t').textContent = '302 室一直空置';
+    document.getElementById('q3p').textContent = '别抬头问天花板是谁。';
+    document.getElementById('q4t').textContent = '师傅已站在门外';
+    document.getElementById('q4p').textContent = '他听见你在划屏幕了。';
+    document.getElementById('n1Title').textContent = '【紧急】门开了。不要回头。';
+    document.getElementById('n1Body').innerHTML = '<p class="odd">你在顶部看到的阳光建筑从来都不是今天的实拍。现在请看一眼屏幕上方那栋楼的二层中间窗户——有什么东西正在看着你。</p>';
+
+    // 小区 SVG 异化：血月、黑窗、血红窗户、窗内黑影显现
+    document.getElementById('svgSun').setAttribute('fill', '#B81C14');
+    document.getElementById('mainBldg').setAttribute('fill', '#191515');
+    document.getElementById('mainBldg').setAttribute('stroke', '#3B2523');
+    document.getElementById('mainRoof').setAttribute('fill', '#7A1610');
+    document.querySelectorAll('#svgWindows rect').forEach((r, idx) => {
+      r.setAttribute('fill', idx === 5 ? '#C42B20' : '#090707');
+    });
+    document.getElementById('windowFigure').setAttribute('opacity', '1');
+  }
+
+  function resetAll() {
+    corrupted = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => location.reload(), 260);
+  }
+  document.getElementById('resetBtnFooter').addEventListener('click', resetAll);
+  document.getElementById('resetFloatBtn').addEventListener('click', resetAll);
+  document.getElementById('backTopBtn').addEventListener('click', () => {
+    applyCorruption();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    playKnockSequence(2);
+  });
+
+  function updateScrollTheme() {
+    const midY = window.scrollY + window.innerHeight * 0.45;
+    let idx = 0;
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= midY) idx = i;
+    }
+    const cur = sections[idx];
+    const next = sections[Math.min(idx + 1, sections.length - 1)];
+    let t = 0;
+    if (cur !== next) {
+      const span = Math.max(1, next.offsetTop - cur.offsetTop);
+      t = Math.min(1, Math.max(0, (midY - cur.offsetTop) / span));
+    }
+
+    const d1 = parseFloat(cur.dataset.d || '0');
+    const d2 = parseFloat(next.dataset.d || '0');
+    let d = d1 + (d2 - d1) * t;
+    if (corrupted) d = Math.max(d, 0.72);
+    currentDepth = d;
+
+    const bg = corrupted ? lerpColor('#141010', '#000000', Math.min(1, d)) : lerpColor(cur.dataset.bg, next.dataset.bg, t);
+    const fg = corrupted ? '#D7CDC3' : lerpColor(cur.dataset.fg, next.dataset.fg, t);
+    const ac = corrupted ? '#B82117' : lerpColor(cur.dataset.ac, next.dataset.ac, t);
+
+    const root = document.documentElement.style;
+    root.setProperty('--bg', bg);
+    root.setProperty('--fg', fg);
+    root.setProperty('--accent', ac);
+    root.setProperty('--d', d.toFixed(3));
+    document.body.classList.toggle('deep', d > 0.45);
+
+    // 导航栏与顶部状态栏文案渐进偷换
+    const nav1 = document.getElementById('nav1');
+    const nav2 = document.getElementById('nav2');
+    const nav3 = document.getElementById('nav3');
+    const nav4 = document.getElementById('nav4');
+    const navCta = document.getElementById('navCta');
+    const barStatus = document.getElementById('barStatus');
+    const barTime = document.getElementById('barTime');
+
+    if (d < 0.25 && !corrupted) {
+      nav1.textContent = '社区公告'; nav2.textContent = '电梯维保'; nav3.textContent = '业主社区'; nav4.textContent = '安防监控'; navCta.textContent = '在线报修';
+      barStatus.textContent = '园区运行正常 · 今日宜居指数 98';
+      barTime.textContent = '物业值班热线 24H 在线';
+      document.title = '幸福里智慧社区 — 物业综合服务门户';
+    } else if (d < 0.55 && !corrupted) {
+      nav1.textContent = '勿信公告'; nav2.textContent = '停在 -3F'; nav3.textContent = '302室空置'; nav4.textContent = '谁在走廊'; navCta.textContent = '呼叫物业';
+      barStatus.textContent = '4号楼2号客梯越程告警 · 正在复核住户人数';
+      barTime.textContent = `监测终端：${DEVICE_STR}`;
+      document.title = '幸福里 — 4号楼异常记录';
+    } else {
+      nav1.textContent = '别开门'; nav2.textContent = '-3F 开门中'; nav3.textContent = '天花板有人'; nav4.textContent = '正在看你'; navCta.textContent = '快离开';
+      barStatus.textContent = corrupted ? '里世界锁定：门锁已从内侧拧开' : '红外告警：检测到你的房间内有 2 名居住者';
+      barTime.textContent = `已停留 ${Math.floor((Date.now() - enterTime)/1000)}s · 请勿回头`;
+      document.title = corrupted ? '幸福里 — 欢迎永远留下' : '幸福里 — 你听见敲门声了吗';
+    }
+
+    // 终端区域逐行显影
+    const termSec = document.getElementById('terminal');
+    if (termSec) {
+      const rect = termSec.getBoundingClientRect();
+      const prog = Math.min(1, Math.max(0, (-rect.top + window.innerHeight * 0.25) / (rect.height - window.innerHeight * 0.45)));
+      const lines = document.querySelectorAll('#termLines .t-line');
+      lines.forEach((ln, i) => {
+        const thresh = i / lines.length;
+        ln.classList.toggle('on', prog >= thresh);
+      });
+    }
+
+    // 进入最深处后自动武装“里世界回头杀”
+    if (d >= 0.88 && !corrupted) {
+      applyCorruption();
+    }
+
+    updateAudioByDepth(d);
+  }
+
+  window.addEventListener('scroll', updateScrollTheme, { passive: true });
+  window.addEventListener('resize', updateScrollTheme, { passive: true });
+  updateScrollTheme();
+
+  /* =========================================================
+     4. 公告折叠交互
+     ========================================================= */
+  document.querySelectorAll('.notice-head').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.notice-item').classList.toggle('open');
+    });
+  });
+
+  /* =========================================================
+     5. 4号楼电梯实时数码管模拟（自动跑楼层 -> 诡异跌入 -3F）
+     ========================================================= */
+  const elevStates = [
+    { fl: '12F', dir: '▼ 下行', door: '闭合', w: '0 kg', p: '0 人（红外）', err: false },
+    { fl: '06F', dir: '▼ 下行', door: '闭合', w: '0 kg', p: '0 人（红外）', err: false },
+    { fl: 'B1',  dir: '▼ 下行', door: '闭合', w: '0 kg', p: '0 人（红外）', err: false },
+    { fl: 'B2',  dir: '■ 越程下滑', door: '闭合', w: '0 kg', p: '0 人（红外）', err: false },
+    { fl: '-3F', dir: '— 未知井道', door: '开门保持 47s', w: '64 kg', p: '0 人（画面空）', err: true },
+    { fl: '-3F', dir: '— 未知井道', door: '开门保持 47s', w: '128 kg', p: '0 人（画面空）', err: true },
+    { fl: '你那层', dir: '▲ 已到达', door: '正在开启', w: '0 kg', p: '已走出轿厢', err: true }
+  ];
+  let elevIdx = 0;
+  function renderElev() {
+    const s = elevStates[elevIdx];
+    const fEl = document.getElementById('ledFloor');
+    fEl.textContent = s.fl;
+    fEl.style.fontSize = s.fl.length > 3 ? 'clamp(32px, 6vw, 44px)' : '';
+    document.getElementById('ledDir').textContent = s.dir;
+    document.getElementById('ledDoor').textContent = s.door;
+    document.getElementById('ledWeight').textContent = s.w;
+    document.getElementById('ledWeight').className = s.err ? 'err' : '';
+    document.getElementById('ledPeople').textContent = s.p;
+    document.getElementById('ledPeople').className = s.err ? 'err' : '';
+  }
+  setInterval(() => {
+    elevIdx = (elevIdx + 1) % elevStates.length;
+    renderElev();
+  }, 2800);
+  document.getElementById('elevRefresh').addEventListener('click', () => {
+    elevIdx = 4; // 立刻锁定到 -3F
+    renderElev();
+    document.getElementById('elevMemo').textContent = '[校准失败] 主板强制返回楼层：-3F。请不要离开屏幕太久。';
+  });
+  document.getElementById('elevAlarm').addEventListener('click', () => {
+    document.getElementById('elevMemo').textContent = '[维保遗留备注] 井道底坑只有积水，根本没有 -3 层，可轿厢里的地毯每次回来都是干的。';
+  });
+
+  /* =========================================================
+     6. 单元门夜视监控 Canvas（绿底CRT + 闪烁声控灯 + 逐步逼近人影）
+     ========================================================= */
+  const camCanvas = document.getElementById('camCanvas');
+  const camCtx = camCanvas.getContext('2d');
+  let camStep = 0;
+  let camVisible = false;
+  let camFlash = 0;
+
+  const camObs = new IntersectionObserver(entries => {
+    camVisible = entries[0].isIntersecting;
+  }, { threshold: 0.25 });
+  camObs.observe(camCanvas);
+
+  // 每停留 3.2 秒，声控灯灭一次，人影近一步
+  setInterval(() => {
+    if (!camVisible) return;
+    if (camStep < 4) {
+      camFlash = 14;
+      camStep++;
+      if (camStep === 2) {
+        document.getElementById('camTag').textContent = 'CAM-04 · 你所在楼层走廊 · 实时';
+        document.getElementById('camLog3').style.display = 'block';
+      }
+      if (camStep >= 3) {
+        document.getElementById('camBottomLeft').textContent = '声控灯状态：异常频闪';
+        document.getElementById('camBottomRight').textContent = '人员计数：1（未录入人脸）';
+      }
+      if (camStep === 4) {
+        document.getElementById('camBottomRight').textContent = '猫眼告警：目标已停在门外 30cm 处';
+        playKnockSequence(2);
+      }
+    }
+  }, 3200);
+
+  function drawCam() {
+    const w = camCanvas.width, h = camCanvas.height;
+    camCtx.fillStyle = '#040906';
+    camCtx.fillRect(0, 0, w, h);
+
+    // 灯光熄灭瞬间
+    const flicker = camFlash > 0 ? (camFlash-- % 4 < 2 ? 0.12 : 0.7) : (0.92 + Math.random() * 0.08);
+
+    // 透视楼道线
+    camCtx.save();
+    camCtx.globalAlpha = flicker;
+    const grad = camCtx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.62);
+    grad.addColorStop(0, '#22452D');
+    grad.addColorStop(0.65, '#0C1E12');
+    grad.addColorStop(1, '#020503');
+    camCtx.fillStyle = grad;
+    camCtx.fillRect(0, 0, w, h);
+
+    // 走廊透视结构
+    camCtx.strokeStyle = 'rgba(130, 210, 150, 0.28)';
+    camCtx.lineWidth = 1.6;
+    const vx = w * 0.5, vy = h * 0.44;
+    const bw = 120, bh = 110;
+    camCtx.strokeRect(vx - bw/2, vy - bh/2, bw, bh);
+    [[0,0, vx-bw/2, vy-bh/2], [w,0, vx+bw/2, vy-bh/2], [0,h, vx-bw/2, vy+bh/2], [w,h, vx+bw/2, vy+bh/2]].forEach(([x1,y1,x2,y2]) => {
+      camCtx.beginPath(); camCtx.moveTo(x1,y1); camCtx.lineTo(x2,y2); camCtx.stroke();
+    });
+    // 两侧防盗门轮廓
+    camCtx.strokeStyle = 'rgba(130, 210, 150, 0.22)';
+    camCtx.strokeRect(w * 0.14, h * 0.22, 74, 210);
+    camCtx.strokeRect(w * 0.76, h * 0.22, 74, 210);
+
+    // 走廊顶部声控灯
+    camCtx.fillStyle = flicker > 0.5 ? 'rgba(195, 255, 210, 0.65)' : 'rgba(60,90,70,0.2)';
+    camCtx.beginPath();
+    camCtx.ellipse(vx, h * 0.16, 26, 7, 0, 0, Math.PI * 2);
+    camCtx.fill();
+
+    // 逐步逼近的诡异长人影
+    if (camStep >= 1) {
+      const scales = [0, 0.42, 0.72, 1.15, 1.85];
+      const sc = scales[camStep];
+      const cx = vx + (camStep === 4 ? 0 : (camStep - 2) * 10);
+      const baseY = vy + bh/2 + (camStep - 1) * 44;
+      camCtx.fillStyle = 'rgba(2, 6, 4, 0.94)';
+      // 身体
+      camCtx.beginPath();
+      camCtx.ellipse(cx, baseY - 46 * sc, 17 * sc, 50 * sc, 0, 0, Math.PI * 2);
+      camCtx.fill();
+      // 头（微歪）
+      camCtx.beginPath();
+      camCtx.ellipse(cx + 3 * sc, baseY - 106 * sc, 12 * sc, 15 * sc, 0.18, 0, Math.PI * 2);
+      camCtx.fill();
+      // 到了第 3、4 步时，红外反光点出两只死盯镜头的微弱亮点
+      if (camStep >= 3) {
+        camCtx.fillStyle = 'rgba(220, 255, 230, 0.82)';
+        camCtx.beginPath();
+        camCtx.arc(cx - 2 * sc, baseY - 107 * sc, 1.8 * sc, 0, Math.PI * 2);
+        camCtx.arc(cx + 7 * sc, baseY - 106 * sc, 1.8 * sc, 0, Math.PI * 2);
+        camCtx.fill();
+      }
+    }
+    camCtx.restore();
+
+    // 扫描线与数字噪点
+    camCtx.fillStyle = 'rgba(0,0,0,0.22)';
+    for (let y = 0; y < h; y += 4) camCtx.fillRect(0, y, w, 1.5);
+    for (let i = 0; i < 95; i++) {
+      const nx = Math.random() * w, ny = Math.random() * h;
+      camCtx.fillStyle = `rgba(170,255,190,${Math.random() * 0.16})`;
+      camCtx.fillRect(nx, ny, 2.5, 2);
+    }
+
+    requestAnimationFrame(drawCam);
+  }
+  drawCam();
+
+  /* =========================================================
+     7. 在线报修陷阱表单（点击/输入即接管地址）
+     ========================================================= */
+  const fAddr = document.getElementById('fAddr');
+  const fDesc = document.getElementById('fDesc');
+  let selectedIssue = '防盗门锁舌深夜自行转动';
+
+  document.querySelectorAll('#issueChips .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#issueChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedIssue = btn.dataset.val;
+      if (!fDesc.value) fDesc.value = selectedIssue;
+    });
+  });
+
+  fAddr.addEventListener('focus', () => {
+    if (!fAddr.dataset.hijacked) {
+      fAddr.dataset.hijacked = '1';
+      fAddr.value = `无需填写——我们已定位至你的 ${DEVICE_STR}`;
+      fAddr.readOnly = true;
+    }
+  });
+
+  document.getElementById('repairForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!fAddr.value) fAddr.value = `已自动匹配：${DEVICE_STR} 所在房间`;
+    const rec = document.getElementById('repairReceipt');
+    const sec = Math.floor((Date.now() - enterTime) / 1000);
+    rec.innerHTML =
+      `<div><b>【物业极速派单回执 #XF-0000】</b></div>` +
+      `<div>报修事项：${selectedIssue}</div>` +
+      `<div>定位终端：${DEVICE_STR}（已在线 ${sec} 秒）</div>` +
+      `<div style="color:#FF5244;font-weight:700;margin-top:6px;">派单结果：无需派单——维修师傅其实一直站在你门外。</div>` +
+      `<div>备注：刚才你按下提交键的时候，他正好把耳朵贴在了门板上。请开一下门。</div>`;
+    rec.classList.add('show');
+    document.getElementById('submitRepairBtn').textContent = '门外正在敲门…';
+    playKnockSequence(3);
+  });
+
+  /* =========================================================
+     8. 终幕防盗门猫眼 Canvas（PC鼠标 + PE触摸双端凝视 + 点击关灯敲门）
+     ========================================================= */
+  const peepCanvas = document.getElementById('peepCanvas');
+  const pCtx = peepCanvas.getContext('2d');
+  let targetX = 0, targetY = 0; // -1..1
+  let curX = 0, curY = 0;
+  let blinkVal = 0;
+  let blackoutTimer = 0;
+  let knockCount = 0;
+
+  function updateGaze(clientX, clientY) {
+    const r = peepCanvas.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    targetX = Math.max(-1, Math.min(1, (clientX - cx) / (window.innerWidth * 0.35)));
+    targetY = Math.max(-1, Math.min(1, (clientY - cy) / (window.innerHeight * 0.35)));
+  }
+  window.addEventListener('pointermove', e => updateGaze(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (e.touches[0]) updateGaze(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  // 点击猫眼：走廊灯灭 + 急促敲门声 + 瞳孔放大
+  document.getElementById('peepRing').addEventListener('click', () => {
+    blackoutTimer = 26;
+    knockCount++;
+    playKnockSequence(3);
+    const hint = document.getElementById('peepHint');
+    const msgs = [
+      '门外的灯灭了。刚才那三声是防盗门响了。',
+      '它发现你正贴在猫眼后面。',
+      '门把手往下压了一下。'
+    ];
+    hint.textContent = msgs[Math.min(knockCount - 1, msgs.length - 1)];
+    hint.style.color = '#D93426';
+  });
+
+  // 偶发眨眼与无操作微动（手机不滑动时也有活物感）
+  setInterval(() => {
+    if (Math.random() < 0.32) blinkVal = 1;
+    if (Math.abs(targetX) < 0.05 && Math.abs(targetY) < 0.05) {
+      targetX = (Math.random() - 0.5) * 0.35;
+      targetY = (Math.random() - 0.5) * 0.25;
+    }
+  }, 2600);
+
+  function drawPeephole() {
+    const w = peepCanvas.width, h = peepCanvas.height;
+    const cx = w / 2, cy = h / 2;
+
+    curX += (targetX - curX) * 0.1;
+    curY += (targetY - curY) * 0.1;
+    if (blinkVal > 0) blinkVal = Math.max(0, blinkVal - 0.12);
+
+    pCtx.fillStyle = '#040303';
+    pCtx.fillRect(0, 0, w, h);
+
+    if (blackoutTimer > 0) {
+      blackoutTimer--;
+      // 黑暗瞬间只剩瞳孔微弱反光
+      pCtx.fillStyle = 'rgba(210, 45, 30, 0.38)';
+      pCtx.beginPath();
+      pCtx.arc(cx + curX * 18, cy + curY * 14, 14, 0, Math.PI * 2);
+      pCtx.fill();
+      requestAnimationFrame(drawPeephole);
+      return;
+    }
+
+    // 昏黄冰冷楼道背景光
+    const bg = pCtx.createRadialGradient(cx, cy, 24, cx, cy, w * 0.52);
+    bg.addColorStop(0, '#493D30');
+    bg.addColorStop(0.55, '#1D1712');
+    bg.addColorStop(1, '#040303');
+    pCtx.fillStyle = bg;
+    pCtx.fillRect(0, 0, w, h);
+
+    // 贴近猫眼的巨大苍白脸部轮廓与眼窝阴影
+    const eyeOpen = 1 - Math.sin(blinkVal * Math.PI);
+    pCtx.save();
+    pCtx.translate(cx, cy);
+
+    // 眼白（带鱼眼微胀与血丝）
+    pCtx.beginPath();
+    pCtx.moveTo(-108, 0);
+    pCtx.quadraticCurveTo(0, -76 * eyeOpen, 108, 0);
+    pCtx.quadraticCurveTo(0, 74 * eyeOpen, -108, 0);
+    pCtx.closePath();
+    pCtx.save();
+    pCtx.clip();
+
+    const scl = pCtx.createRadialGradient(0, 0, 18, 0, 0, 110);
+    scl.addColorStop(0, '#DDD6CA');
+    scl.addColorStop(0.68, '#B7AAA0');
+    scl.addColorStop(1, '#4C2824');
+    pCtx.fillStyle = scl;
+    pCtx.fillRect(-120, -90, 240, 180);
+
+    // 血丝
+    pCtx.strokeStyle = 'rgba(165, 30, 24, 0.48)';
+    pCtx.lineWidth = 1.2;
+    [[-105, -6, -64, -12, -48, -3], [-98, 16, -66, 12, -46, 19], [104, -10, 66, -6, 50, -14], [96, 18, 60, 14, 48, 8]].forEach(v => {
+      pCtx.beginPath(); pCtx.moveTo(v[0], v[1]); pCtx.quadraticCurveTo(v[2], v[3], v[4], v[5]); pCtx.stroke();
+    });
+
+    // 跟随鼠标/手指的虹膜与扩张瞳孔
+    const ix = curX * 36;
+    const iy = curY * 22;
+    const irisGrad = pCtx.createRadialGradient(ix, iy, 8, ix, iy, 46);
+    irisGrad.addColorStop(0, '#070505');
+    irisGrad.addColorStop(0.45, '#2E1F19');
+    irisGrad.addColorStop(0.85, '#4A382E');
+    irisGrad.addColorStop(1, '#120C0A');
+    pCtx.fillStyle = irisGrad;
+    pCtx.beginPath();
+    pCtx.arc(ix, iy, 46, 0, Math.PI * 2);
+    pCtx.fill();
+
+    // 漆黑瞳孔（会微微收缩呼吸）
+    const pRad = 22 + Math.sin(Date.now() * 0.0025) * 2.5 + Math.min(8, knockCount * 2.5);
+    pCtx.fillStyle = '#020202';
+    pCtx.beginPath();
+    pCtx.arc(ix, iy, pRad, 0, Math.PI * 2);
+    pCtx.fill();
+
+    // 镜片高光（映出一点点屏幕蓝白光）
+    pCtx.fillStyle = 'rgba(220, 238, 255, 0.55)';
+    pCtx.beginPath();
+    pCtx.ellipse(ix - 12, iy - 13, 7, 4.5, -0.4, 0, Math.PI * 2);
+    pCtx.fill();
+
+    pCtx.restore(); // end clip
+
+    // 眼睑阴影边
+    pCtx.strokeStyle = '#090606';
+    pCtx.lineWidth = 4;
+    pCtx.stroke();
+    pCtx.restore();
+
+    // 猫眼镜片玻璃曲率暗圈
+    const lens = pCtx.createRadialGradient(cx, cy, w * 0.3, cx, cy, w * 0.52);
+    lens.addColorStop(0, 'transparent');
+    lens.addColorStop(0.8, 'rgba(0,0,0,0.45)');
+    lens.addColorStop(1, 'rgba(0,0,0,0.96)');
+    pCtx.fillStyle = lens;
+    pCtx.fillRect(0, 0, w, h);
+
+    requestAnimationFrame(drawPeephole);
+  }
+  drawPeephole();
+})();
+</script>
+</body>
+</html>
