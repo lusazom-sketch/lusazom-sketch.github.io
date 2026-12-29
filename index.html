@@ -10,127 +10,158 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=8" />
 </head>
 <body>
-  <div class="meander" aria-hidden="true"></div>
-
-  <main class="folio">
-    <div class="frame">
-      <svg class="corner corner-tl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M2 46V2H46M9 39V9H39M2 16C10 16 16 10 16 2M9 22C16 22 22 16 22 9" stroke="currentColor" stroke-width="1.2" />
-        <circle cx="9" cy="9" r="2.2" fill="#002fa7" />
-      </svg>
-      <svg class="corner corner-tr" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M2 46V2H46M9 39V9H39M2 16C10 16 16 10 16 2M9 22C16 22 22 16 22 9" stroke="currentColor" stroke-width="1.2" />
-        <circle cx="9" cy="9" r="2.2" fill="#002fa7" />
-      </svg>
-      <svg class="corner corner-bl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M2 46V2H46M9 39V9H39M2 16C10 16 16 10 16 2M9 22C16 22 22 16 22 9" stroke="currentColor" stroke-width="1.2" />
-        <circle cx="9" cy="9" r="2.2" fill="#002fa7" />
-      </svg>
-      <svg class="corner corner-br" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M2 46V2H46M9 39V9H39M2 16C10 16 16 10 16 2M9 22C16 22 22 16 22 9" stroke="currentColor" stroke-width="1.2" />
-        <circle cx="9" cy="9" r="2.2" fill="#002fa7" />
-      </svg>
-
-      <header class="topbar">
-        <div class="topbar-left">
-          <span class="topbar-dot" aria-hidden="true"></span>
-          <span id="eyebrow">ARCHIVVM</span>
-        </div>
-        <nav class="topbar-nav">
-          <a href="#catalog">INDEX</a>
-          <a id="nav-gh" href="https://github.com/lusazom-sketch" target="_blank" rel="noopener">GITHUB</a>
-        </nav>
-      </header>
-
-      <section class="hero">
-        <img class="hero-statue" id="statue" src="./assets/aphrodite-paper-deboss.webp" alt="" aria-hidden="true" />
-
-        <div class="hero-copy fade-up">
-          <div class="kicker">MUSEUM · ARCHIVE</div>
-          <h1 class="hero-title" id="hero-title">TITLE</h1>
-          <div class="hero-sub" id="hero-sub">SUBTITLE</div>
-          <p class="hero-note" id="hero-note"></p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#catalog">馆藏目录 ↓</a>
-            <a class="btn btn-outline" id="btn-gh" href="https://github.com/lusazom-sketch" target="_blank" rel="noopener">GitHub ↗</a>
-          </div>
-        </div>
-
-        <div class="hero-aside fade-up fade-delay-1">
-          <div class="seal" title="ARCHIVE SEAL">
-            <span class="seal-num" id="seal-num">IX</span>
-            <span class="seal-label">ARCHIVVM</span>
-          </div>
-        </div>
-      </section>
-
-      <div class="divider" aria-hidden="true">
-        <span class="divider-diamond"></span>
-        <span>CATALOGVS</span>
-        <span class="divider-diamond"></span>
-      </div>
-
-      <section class="catalog fade-up fade-delay-2" id="catalog">
-        <div class="catalog-head">
-          <h2 class="catalog-title">馆藏目录</h2>
-          <span class="catalog-count" id="catalog-count"></span>
-        </div>
-        <div class="plates" id="plates"></div>
-      </section>
-
-      <img class="colophon-statue" src="./assets/aphrodite-paper-deboss.webp" alt="" aria-hidden="true" />
-
-      <footer class="colophon">
-        <span id="colophon-left">© 2026</span>
-        <span>LIMESTONE · APHRODITE · IKB #002FA7</span>
-      </footer>
+  <section class="atrium" id="top">
+    <div class="column column-left" aria-hidden="true">
+      <div class="capital-top"></div>
+      <div class="capital-neck"></div>
+      <div class="column-shaft"></div>
+      <div class="column-plinth"></div>
     </div>
+
+    <div class="column column-right" aria-hidden="true">
+      <div class="capital-top"></div>
+      <div class="capital-neck"></div>
+      <div class="column-shaft"></div>
+      <div class="column-plinth"></div>
+    </div>
+
+    <nav class="atrium-nav">
+      <span class="nav-seal" id="eyebrow">ARCHIVVM</span>
+      <div class="nav-links">
+        <a href="#catalog">INDEX</a>
+        <a id="nav-gh" href="https://github.com/lusazom-sketch" target="_blank" rel="noopener">GITHUB</a>
+      </div>
+    </nav>
+
+    <div class="oculus-wrap" aria-hidden="true">
+      <div class="oculus-ring">
+        <div class="oculus-sky"></div>
+      </div>
+    </div>
+
+    <div class="rays" aria-hidden="true">
+      <div class="ray ray-1"></div>
+      <div class="ray ray-2"></div>
+      <div class="ray ray-3"></div>
+      <div class="ray ray-4"></div>
+    </div>
+
+    <canvas class="dust-canvas" id="dust" aria-hidden="true"></canvas>
+
+    <div class="atrium-title">
+      <div class="title-kicker">MUSEUM · ARCHIVE</div>
+      <h1 class="hero-title" id="hero-title">TITLE</h1>
+      <div class="hero-sub" id="hero-sub">SUBTITLE PLACEHOLDER</div>
+      <a class="hero-cta" href="#catalog">馆藏目录 ↓</a>
+    </div>
+
+    <div class="sanctuary">
+      <div class="statue-frame" aria-hidden="true">
+        <img class="statue-img" src="./assets/aphrodite-paper-deboss.webp" alt="" />
+      </div>
+      <div class="pool-wrap" aria-hidden="true">
+        <div class="pool-rim">
+          <div class="pool-water">
+            <div class="pool-shimmer"></div>
+            <div class="ripple ripple-1"></div>
+            <div class="ripple ripple-2"></div>
+            <div class="ripple ripple-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="gallery" id="catalog">
+    <div class="gallery-inner">
+      <div class="gallery-head">
+        <h2 class="gallery-title">馆藏目录</h2>
+        <span class="gallery-count" id="catalog-count"></span>
+      </div>
+      <div class="plates" id="plates"></div>
+    </div>
+
+    <footer class="colophon">
+      <span id="colophon-left">© 2026</span>
+      <span>LIMESTONE · APHRODITE · IKB #002FA7</span>
+    </footer>
   </main>
 
-  <div class="meander" aria-hidden="true"></div>
-
-  <script src="./data.js?v=7"></script>
+  <script src="./data.js?v=8"></script>
   <script>
     (function () {
       const D = window.ARCHIVE;
-      if (!D) return;
+      if (D) {
+        document.title = D.title;
+        document.getElementById("eyebrow").textContent = D.eyebrow;
+        document.getElementById("hero-title").textContent = D.title;
+        document.getElementById("hero-sub").textContent = D.subtitle;
+        document.getElementById("colophon-left").textContent = "© " + D.year + " · MMXXVI";
+        document.getElementById("nav-gh").href = D.github;
 
-      document.title = D.title;
-      document.getElementById("eyebrow").textContent = D.eyebrow;
-      document.getElementById("hero-title").textContent = D.title;
-      document.getElementById("hero-sub").textContent = D.subtitle;
-      document.getElementById("hero-note").textContent = D.note;
-      document.getElementById("seal-num").textContent = D.seal;
-      document.getElementById("colophon-left").textContent = "© " + D.year + " · MMXXVI";
-      document.getElementById("nav-gh").href = D.github;
-      document.getElementById("btn-gh").href = D.github;
-
-      const items = D.items || [];
-      document.getElementById("catalog-count").textContent = "PLATES : " + items.length;
-
-      const platesEl = document.getElementById("plates");
-      platesEl.innerHTML = items.map(function (it) {
-        return '<a class="plate" href="' + it.href + '" target="_blank" rel="noopener">'
-          + '<div>'
-          + '<div class="plate-top"><span class="plate-num">' + it.num + '.</span><span class="plate-cat">' + it.cat + '</span></div>'
-          + '<div class="plate-title">' + it.title + '</div>'
-          + '<div class="plate-sub">' + it.sub + '</div>'
-          + '<p class="plate-desc">' + it.desc + '</p>'
-          + '</div>'
-          + '<div class="plate-foot"><span>' + it.meta + '</span><span class="plate-arrow">↗</span></div>'
-          + '</a>';
-      }).join("");
-
-      const statue = document.getElementById("statue");
-      if (statue) {
-        window.addEventListener("scroll", function () {
-          const y = Math.min(window.scrollY * 0.14, 90);
-          statue.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-        }, { passive: true });
+        const items = D.items || [];
+        document.getElementById("catalog-count").textContent = "PLATES : " + items.length;
+        document.getElementById("plates").innerHTML = items.map(function (it) {
+          return '<a class="plate" href="' + it.href + '" target="_blank" rel="noopener">'
+            + '<div>'
+            + '<div class="plate-top"><span class="plate-num">' + it.num + '.</span><span class="plate-cat">' + it.cat + '</span></div>'
+            + '<div class="plate-title">' + it.title + '</div>'
+            + '<div class="plate-sub">' + it.sub + '</div>'
+            + '<p class="plate-desc">' + it.desc + '</p>'
+            + '</div>'
+            + '<div class="plate-foot"><span>' + it.meta + '</span><span class="plate-arrow">↗</span></div>'
+            + '</a>';
+        }).join("");
       }
+
+      const canvas = document.getElementById("dust");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const motes = [];
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = canvas.width = Math.max(1, Math.floor(rect.width));
+        h = canvas.height = Math.max(1, Math.floor(rect.height));
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < 42; i++) {
+        motes.push({
+          x: 0.18 + Math.random() * 0.64,
+          y: Math.random() * 0.88,
+          r: 0.8 + Math.random() * 1.9,
+          vx: (Math.random() - 0.5) * 0.00018,
+          vy: 0.00012 + Math.random() * 0.00028,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function tick(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          m.x += m.vx + Math.sin(t * 0.0004 + m.phase) * 0.00006;
+          m.y += m.vy;
+          if (m.y > 0.9) {
+            m.y = 0.04;
+            m.x = 0.22 + Math.random() * 0.56;
+          }
+          const a = 0.22 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0014 + m.phase));
+          ctx.fillStyle = "rgba(255, 251, 236, " + a.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
