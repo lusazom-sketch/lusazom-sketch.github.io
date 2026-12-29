@@ -4,14 +4,18 @@
    ============================================================ */
 
 :root {
-  --ikb: #002fa7;        /* 经典国际克莱因蓝 */
-  --ikb-deep: #002382;   /* 深克莱因蓝 */
-  --white: #efe7d4;      /* 偏黄暖奶油白（重磅画册棉纸感，衬托纯白阴刻） */
+  --ikb: #171512;        /* 主墨色：黑曜石雕墨（保留变量名兼容所有旧规则） */
+  --ikb-deep: #0e0d0b;   /* 深黑曜石 */
+  --accent-ikb: #002fa7; /* 点睛之笔：极克制的青金石克莱因蓝 */
+  --gold: #9e7c44;       /* 古铜暗金 */
+  --gold-soft: rgba(158, 124, 68, 0.28);
+  --marble: #f3eee4;     /* 主体：暖白卡拉拉大理石 */
+  --white: #efe7d4;      /* 暖奶油棉纸（衬托阿芙罗狄忒盲压雕像） */
   --white-muted: rgba(239, 231, 212, 0.78);
-  --white-line: rgba(239, 231, 212, 0.28);
-  --ikb-muted: rgba(0, 47, 167, 0.74);
-  --ikb-line: rgba(0, 47, 167, 0.22);
-  --ikb-tint: rgba(0, 47, 167, 0.05);
+  --white-line: rgba(239, 231, 212, 0.24);
+  --ikb-muted: rgba(23, 21, 18, 0.68);
+  --ikb-line: rgba(23, 21, 18, 0.16);
+  --ikb-tint: rgba(158, 124, 68, 0.06);
 
   --font-display: "Cormorant Garamond", "Noto Serif SC", "Songti SC", "STSong",
     "SimSun", Georgia, serif;
@@ -35,7 +39,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--ikb);
+  background: var(--marble);
   color: var(--ikb);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -51,13 +55,13 @@ body {
 }
 
 ::selection {
-  background: var(--ikb);
-  color: var(--white);
+  background: var(--accent-ikb);
+  color: var(--marble);
 }
 
 .band-blue ::selection {
-  background: var(--white);
-  color: var(--ikb);
+  background: var(--accent-ikb);
+  color: var(--marble);
 }
 
 a {
@@ -79,17 +83,17 @@ a {
 }
 
 /* ============================================================
-   BAND 01: 顶部导航 + 全屏克莱因蓝撞色海报 Hero
+   BAND 01: 暖白大理石 × 黑金矿脉蚀刻 × 一抹克莱因蓝点睛 Hero
    ============================================================ */
 .band-blue {
   position: relative;
-  background-color: var(--ikb);
-  background-image: radial-gradient(
-    circle at 74% 46%,
-    rgba(45, 98, 235, 0.28) 0%,
-    rgba(0, 47, 167, 0) 62%
-  );
-  color: var(--white);
+  background-color: var(--marble);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 78% 24%, rgba(158, 124, 68, 0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 56% 42% at 22% 82%, rgba(23, 21, 18, 0.08) 0%, transparent 62%),
+    linear-gradient(124deg, transparent 0%, transparent 40%, rgba(23, 21, 18, 0.045) 45%, rgba(158, 124, 68, 0.11) 47.5%, transparent 52%),
+    linear-gradient(142deg, transparent 0%, transparent 62%, rgba(0, 47, 167, 0.055) 66%, rgba(158, 124, 68, 0.08) 68%, transparent 72%);
+  color: var(--ikb);
   overflow: hidden;
 }
 
@@ -104,15 +108,15 @@ a {
   z-index: 1;
 }
 
-/* 左侧极柔渐变，确保古典衬线大标题绝对锐利 */
+/* 左侧极柔大理石雾化渐变，确保古典衬线大标题锐利突出 */
 .hero-vignette {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(0, 47, 167, 0.56) 0%,
-    rgba(0, 47, 167, 0.18) 46%,
-    rgba(0, 47, 167, 0) 78%
+    rgba(243, 238, 228, 0.86) 0%,
+    rgba(243, 238, 228, 0.42) 44%,
+    rgba(243, 238, 228, 0.04) 78%
   );
   pointer-events: none;
   z-index: 1;
@@ -136,13 +140,14 @@ a {
   right: 0;
   z-index: 100;
   background: transparent;
-  color: var(--white);
-  border-bottom: 1px solid var(--white-line);
-  transition: background-color 0.25s ease;
+  color: var(--ikb);
+  border-bottom: 1px solid var(--ikb-line);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .site-header.scrolled {
-  background: rgba(0, 47, 167, 0.92);
+  background: rgba(243, 238, 228, 0.94);
+  border-bottom-color: var(--gold-soft);
 }
 
 .header-inner {
@@ -163,9 +168,11 @@ a {
 }
 
 .brand-mark {
-  width: 12px;
-  height: 12px;
-  background: var(--white);
+  width: 11px;
+  height: 11px;
+  background: var(--accent-ikb);
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
   display: inline-block;
 }
 
@@ -194,7 +201,7 @@ a {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: var(--white);
+  background: var(--accent-ikb);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -219,9 +226,9 @@ a {
   align-items: center;
   gap: 16px;
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--white-line);
+  border-bottom: 1px solid var(--gold-soft);
   font-size: 0.75rem;
-  color: var(--white-muted);
+  color: var(--ikb-muted);
 }
 
 .hero-title-wrap {
@@ -234,14 +241,14 @@ a {
   font-weight: 500;
   line-height: 0.88;
   letter-spacing: 0.02em;
-  color: var(--white);
+  color: var(--ikb);
 }
 
 .hero-title .outline {
   font-style: italic;
   font-weight: 400;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--white);
+  -webkit-text-stroke: 1.5px var(--gold);
 }
 
 .hero-bottom {
@@ -250,13 +257,13 @@ a {
   gap: 32px;
   align-items: end;
   padding-top: 28px;
-  border-top: 1px solid var(--white-line);
+  border-top: 1px solid var(--gold-soft);
 }
 
 .hero-statement {
   font-size: clamp(1rem, 1.4vw, 1.2rem);
   line-height: 1.75;
-  color: var(--white);
+  color: var(--ikb-muted);
   max-width: 540px;
   font-weight: 400;
 }
@@ -276,29 +283,33 @@ a {
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  border: 1px solid var(--white);
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  border: 1px solid var(--ikb);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
   cursor: pointer;
 }
 
 .btn-solid-white {
-  background: var(--white);
-  color: var(--ikb);
+  background: var(--ikb);
+  color: var(--marble);
+  border-color: var(--ikb);
 }
 
 .btn-solid-white:hover {
-  background: transparent;
-  color: var(--white);
+  background: var(--accent-ikb);
+  border-color: var(--accent-ikb);
+  color: var(--marble);
 }
 
 .btn-ghost-white {
   background: transparent;
-  color: var(--white);
+  color: var(--ikb);
+  border-color: var(--gold);
 }
 
 .btn-ghost-white:hover {
-  background: var(--white);
-  color: var(--ikb);
+  background: var(--ikb);
+  border-color: var(--ikb);
+  color: var(--marble);
 }
 
 /* ============================================================
@@ -343,7 +354,8 @@ a {
   align-items: flex-end;
   gap: 24px;
   padding-bottom: 24px;
-  border-bottom: 2px solid var(--ikb);
+  border-bottom: 1.5px solid var(--ikb);
+  box-shadow: 0 3px 0 -2px var(--accent-ikb);
   margin-bottom: 0;
 }
 
@@ -405,14 +417,15 @@ a {
 
 .work-row:hover {
   background: var(--ikb);
-  color: var(--white);
-  border-bottom-color: var(--ikb);
+  color: var(--marble);
+  border-bottom-color: var(--accent-ikb);
 }
 
 .work-id {
   font-size: 0.85rem;
   font-weight: 600;
-  opacity: 0.75;
+  color: var(--accent-ikb);
+  opacity: 0.9;
   padding-top: 4px;
 }
 
@@ -560,15 +573,29 @@ a {
 }
 
 /* ============================================================
-   BAND 04: 底部大色块克莱因蓝 Footer
+   BAND 04: 底部黑曜石压轴 × 流金暗蓝代码波纹 Footer
    ============================================================ */
 .site-footer {
   position: relative;
-  background-color: var(--ikb);
-  color: var(--white);
+  background-color: #141210;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 80% 70%, rgba(158, 124, 68, 0.14) 0%, transparent 64%),
+    radial-gradient(ellipse 40% 40% at 15% 25%, rgba(0, 47, 167, 0.16) 0%, transparent 60%);
+  color: var(--marble);
   padding-top: clamp(64px, 10vh, 112px);
   padding-bottom: 40px;
   overflow: hidden;
+}
+
+.site-footer .btn-ghost-white {
+  color: var(--marble);
+  border-color: var(--gold);
+}
+
+.site-footer .btn-ghost-white:hover {
+  background: var(--accent-ikb);
+  border-color: var(--accent-ikb);
+  color: var(--marble);
 }
 
 .footer-motif {
