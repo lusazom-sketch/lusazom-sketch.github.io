@@ -1,31 +1,25 @@
-// ============================================================
-// Procedural Klein-Blue Fine Ocean Wave × Syntax Wake Field
-// 古典衬线体细腻海浪：短波多浪群 + 蕾丝碎沫浪花 + 悬停微涟漪 + 移动航迹
-// + 汇编 / Python / Java / Rust / C / C++ / C# 短代码段自然编织
-// ============================================================
 (function () {
-  // 波谷轻符号
+
   const VALLEY_GLYPHS = [".", "·", ":", ";", ",", "'", "-", "~", "/"];
-  // 浪身随机混合字符
+
   const BODY_GLYPHS = [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
     "a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "m", "n", "r", "s", "t", "v", "x", "y",
     "A", "C", "E", "F", "H", "K", "M", "N", "R", "S", "V", "X"
   ];
 
-  // 真实多语言极简短代码段（Assembly / Python / Java / Rust / C / C++ / C#）
   const CODE_SNIPPETS = [
-    // Assembly
+
     "mov rax, rdi", "xor eax, eax", "push rbp", "lea rcx, [rip]", "jmp .wake", "syscall", "ret 0",
-    // Python
+
     "def wave(t):", "yield from", "lambda x: x", "async def", "for i in seq:", "return None",
-    // Rust
+
     "fn main()", "let mut p", "match opt", "Some(val)", "&mut self", "impl Trait", "Ok(())",
-    // C / C++
+
     "void *ptr", "struct node", "std::move", "template<T>", "nullptr", "sizeof(u8)", "const auto&",
-    // Java
+
     "public void", "final int", "extends Base", "new Stream()", "implements", "throws IO",
-    // C#
+
     "async Task", "var res =", "using System", "sealed class", "yield return", "=> default"
   ];
 
@@ -52,26 +46,23 @@
     return (noise2(x, y) * 0.68 + noise2(x * 2.13 + 5.2, y * 2.13 + 1.3) * 0.32) * 2 - 1;
   }
 
-  // 黄金夹角（~35° 优雅斜交）长波涌浪：
-  // 既不 90° 乱撞成粗疙瘩，也不平行排成死板斑马条，自然交织出修长梭形光斑与呼吸感
   const OCEAN_WAVES = [
-    { kx: 5.0,  ky: 8.6,  speed: 1.02, amp: 0.50, steep: 0.68 }, // 主优雅斜浪
-    { kx: 8.4,  ky: 3.2,  speed: 0.78, amp: 0.34, steep: 0.54 }, // ~38° 优雅斜交次浪（打破平行条纹）
-    { kx: 2.8,  ky: 11.4, speed: 1.24, amp: 0.16, steep: 0.36 }  // 纤细呼吸微涌
+    { kx: 5.0,  ky: 8.6,  speed: 1.02, amp: 0.50, steep: 0.68 },
+    { kx: 8.4,  ky: 3.2,  speed: 0.78, amp: 0.34, steep: 0.54 },
+    { kx: 2.8,  ky: 11.4, speed: 1.24, amp: 0.16, steep: 0.36 }
   ];
 
-  // 博物馆典籍馆色系：静谧雕墨灰为主，鼠标或浪峰处泛起一抹克莱因蓝小巧思
   const PRISM_STOPS = [
-    [28, 25, 22],    // 0: 雕墨黑
-    [98, 92, 82],    // 1: 浅石影灰
-    [0, 47, 167],    // 2: 克莱因蓝小巧思
-    [60, 56, 50]     // 3: 沉静炭灰
+    [28, 25, 22],
+    [98, 92, 82],
+    [0, 47, 167],
+    [60, 56, 50]
   ];
   const FOOTER_STOPS = [
-    [28, 25, 22],    // 0: 雕墨黑
-    [82, 76, 68],    // 1: 暖石灰
-    [0, 47, 167],    // 2: 克莱因蓝点睛
-    [46, 42, 38]     // 3: 深石影
+    [28, 25, 22],
+    [82, 76, 68],
+    [0, 47, 167],
+    [46, 42, 38]
   ];
 
   function sampleSpectrum(t, darkMode) {
@@ -89,11 +80,10 @@
     ];
   }
 
-  // 为网格预生成“随机字符 + 33% 概率嵌入多语言短代码段”的字符表、代码标记表与片段索引（支持动态缓慢演进）
   function buildGlyphGrid(rows, cols) {
     const grid = new Array(rows);
     const isCode = new Array(rows);
-    const codeSlots = []; // 记录每个短代码槽位，供后续在浪谷中悄然轮换为其他语言短代码
+    const codeSlots = [];
     for (let r = 0; r < rows; r++) {
       const rowChars = new Array(cols);
       const rowCode = new Uint8Array(cols);
@@ -150,14 +140,12 @@
     let codeSlots = [];
     let lastMutateAt = 0;
 
-    // 悬停实时指针（用于静止时的小幅度细腻涟漪）
     const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
 
-    // 移动航迹队列（带水体惯性延迟与阻尼拖尾）
     const wakeTrail = [];
     const MAX_WAKE_POINTS = 32;
-    const WAKE_DELAY_MS = 160;   // 航迹滞后约 160ms 才缓缓泛起，模拟水体惯性
-    const WAKE_LIFE_MS = 3200;   // 慢速水体，尾迹更从容悠长
+    const WAKE_DELAY_MS = 160;
+    const WAKE_LIFE_MS = 3200;
     let lagX = -9999;
     let lagY = -9999;
     let lastWakeX = -9999;
@@ -231,13 +219,11 @@
       animId = requestAnimationFrame(draw);
       if (!running || document.hidden) return;
 
-      // 整体浮动速度减慢 40%（0.00072 -> 0.00043），更有深海慢涌的体量感
       const t = (now - startTime) * 0.00043;
 
-      // 背景代码与字符缓慢新陈代谢（每 ~420ms 静默轮换少量杂字符 + 偶尔悄悄替换 1~2 处短代码段，绝不刺眼狂闪）
       if (now - lastMutateAt > 420 && rows > 0 && cols > 0) {
         lastMutateAt = now;
-        // 1) 随机静默变动少量非代码杂字符
+
         const flipCount = isHero ? 16 : 8;
         for (let m = 0; m < flipCount; m++) {
           const rr = Math.floor(Math.random() * rows);
@@ -246,7 +232,7 @@
             glyphGrid[rr][cc] = BODY_GLYPHS[Math.floor(Math.random() * BODY_GLYPHS.length)];
           }
         }
-        // 2) 每隔一拍悄然把 1~2 处短代码槽位换成长度相近的其他语言短代码
+
         if (codeSlots.length > 0 && Math.random() < 0.55) {
           const slot = codeSlots[Math.floor(Math.random() * codeSlots.length)];
           const candidates = CODE_SNIPPETS.filter((s) => s.length <= slot.len);
@@ -268,7 +254,6 @@
         }
       }
 
-      // 平滑更新悬停指针 + 水体粘滞延迟点（lagged cursor 缓慢跟随鼠标释放航迹）
       if (pointer.active) {
         if (pointer.x < -1000) {
           pointer.x = pointer.tx;
@@ -278,7 +263,7 @@
         } else {
           pointer.x += (pointer.tx - pointer.x) * 0.08;
           pointer.y += (pointer.ty - pointer.y) * 0.08;
-          // 更高阻尼的惯性拖尾点，自然产生水体拖动延迟
+
           lagX += (pointer.tx - lagX) * 0.055;
           lagY += (pointer.ty - lagY) * 0.055;
         }
@@ -302,7 +287,6 @@
         }
       }
 
-      // 清理过期航迹点
       while (wakeTrail.length > 0 && now - wakeTrail[0].born > WAKE_LIFE_MS + WAKE_DELAY_MS) {
         wakeTrail.shift();
       }
@@ -312,7 +296,7 @@
         const w = wakeTrail[i];
         const elapsed = now - w.born;
         if (elapsed <= 0) continue;
-        // 水体惯性缓起：前 WAKE_DELAY_MS 内从 0 柔和涌起，避免突兀炸开
+
         const riseT = Math.min(1, elapsed / (WAKE_DELAY_MS * 2.2));
         const rise = riseT * riseT * (3 - 2 * riseT);
         const age = Math.min(1, elapsed / (WAKE_LIFE_MS + WAKE_DELAY_MS));
@@ -330,7 +314,6 @@
 
       ctx.clearRect(0, 0, width, height);
 
-      // 彻底移除耗性能的离屏 blur 底层，保留 100% 满帧丝滑的 3 股强对比交织极光流光场
       const minDim = Math.min(width, height);
       const nebLobes = [
         {
@@ -381,16 +364,13 @@
         for (let c = 0; c < cols; c++) {
           const u = c / (cols - 1);
 
-          // 与水下焦散完全同源的洋流双向弯折与强呼吸包络
           const warpX = fbm(u * 1.55 + seedX + t * 0.11, v * 1.55 + seedY - t * 0.09);
           const warpY = fbm(u * 1.40 + seedY - t * 0.08, v * 1.65 + seedX + t * 0.10);
           const wu = u + warpX * 0.15;
           const wv = v + warpY * 0.12;
 
-          // 有机潮汐呼吸包络：浪段有起有伏、有明有暗，彻底打破死板长条
           const envelope = 0.22 + 0.98 * Math.pow(noise2(wu * 2.1 + seedX - t * 0.18, wv * 2.0 + seedY + t * 0.13), 1.25);
 
-          // 优雅长波 Gerstner 合成
           let dispY = 0;
           let dispX = 0;
           let crestSum = 0;
@@ -419,7 +399,6 @@
           let waveHeight = Math.max(0, Math.min(1, crestSum * envelope * 2.0));
           let waveTrail = Math.max(0, Math.min(1, trailSum * envelope * 1.6));
 
-          // 1) 鼠标悬停不动时的细腻小涟漪（小半径、极克制水体微晃）
           let hoverFoam = 0;
           if (pointer.active) {
             const hdx = x - pointer.x;
@@ -436,7 +415,6 @@
             }
           }
 
-          // 2) 鼠标划动留下的水体惯性航迹（柔和起伏与泡沫扩散，不再剧烈推飞字符）
           let wakeFoam = 0;
           if (activeWakes.length > 0) {
             for (let k = 0; k < activeWakes.length; k++) {
@@ -447,13 +425,13 @@
               if (d2 < wk.r2) {
                 const dist = Math.sqrt(d2);
                 const norm = dist / wk.radius;
-                // 宽柔的水体尾波环 + 平缓波芯
+
                 const ring = Math.exp(-Math.pow((norm - (0.30 + wk.age * 0.48)) * 3.6, 2));
                 const core = (1 - norm) * (1 - norm) * (1 - wk.age * 0.72);
                 const strength = (ring * 0.72 + core * 0.42) * wk.life;
 
                 if (strength > 0.015) {
-                  // 模拟真实水体的轻柔承托与微弱外扩（扰动幅度收敛约 65%）
+
                   const invD = 1 / (dist + 10);
                   const gentleWave = Math.sin(norm * Math.PI * 2.2 - wk.age * 4.5);
                   x += dx * invD * strength * 3.4;
@@ -464,28 +442,23 @@
             }
           }
 
-          // 1) 大幅加大逐字高亮/消退时差（Per-Cell Large Stagger）：
-          // 同一片浪花扫过时，字符早晚错开显著节拍先后亮起、先后淡去，彻底打破“整块齐亮齐灭”
           const cellSeed = hash2(c * 3.71 + r * 1.13, r * 5.29 + c * 0.47);
           const cellSeed2 = hash2(c * 1.93 + 7.1, r * 4.17 + 2.3);
           const cellLag = (cellSeed - 0.5) * 1.55;
           const cellBias = (cellSeed2 - 0.5) * 0.28;
           const tCell = t + cellLag;
 
-          // 用当前格子的独立时间偏移在波峰与背风拖尾之间插值，直接制造真实的“亮起/熄灭先后时差”
           const lagWave = cellSeed > 0.5
             ? waveHeight * (1 - (cellSeed - 0.5) * 0.7) + waveTrail * ((cellSeed - 0.5) * 0.7)
             : waveHeight;
 
-          // 2) 浪花镂空孔洞场（Foam Pores）：在白沫中随机掏出大小不一的深蓝海水孔洞与小暗块
           const poreSmall = noise2(c * 0.72 - t * 1.6 + seedX + 3.1, r * 0.78 + t * 0.8 + seedY);
           const porePatch = noise2(c * 0.34 + t * 0.9 + seedY, r * 0.38 - t * 0.7 + seedX + 9.4);
-          // 命中孔洞或小暗块处直接掏空（返回 0~1，越小表示被掏得越空）
+
           const smallCut = poreSmall < 0.36 ? 0.0 : Math.min(1.0, (poreSmall - 0.36) / 0.22);
           const patchCut = porePatch < 0.32 ? 0.12 : Math.min(1.0, (porePatch - 0.32) / 0.24);
           const poreMask = smallCut * patchCut;
 
-          // 3) 细腻蕾丝碎沫 + 大时差起落 + 镂空孔洞调制
           const nFine = noise2(c * 0.58 - tCell * 2.4 + seedX, r * 0.68 + tCell * 0.95 + seedY);
           const nMicro = noise2(c * 1.25 + tCell * 1.5, r * 1.35 - tCell * 1.1);
           const lace = nFine * (0.42 + 0.58 * nMicro);
@@ -505,7 +478,6 @@
             trailLace = Math.min(0.60, ((staggeredTrail - 0.42) / 0.58) * ((lace - 0.40) / 0.60) * 0.85 * poreMask);
           }
 
-          // 航迹与悬停涟漪也套上细沫蕾丝调制
           const brokenWake = wakeFoam > 0.04
             ? Math.max(0, Math.min(1, wakeFoam * (0.52 + lace * 0.85)))
             : 0;
@@ -515,12 +487,10 @@
 
           const totalFoam = Math.max(tipFoam, trailLace, brokenWake, brokenHover);
 
-          // 提高左侧保底亮度，确保整个屏幕最暗处字符也清晰可见
           const leftFade = isHero ? 0.62 + 0.38 * Math.pow(u, 0.5) : 0.65 + 0.35 * Math.pow(u, 0.48);
 
           const isCodeChar = rowCode[c] === 1;
 
-          // 短代码段不被波谷标点打断；空格直接跳过保留 1 格紧致呼吸间距
           let ch;
           if (isCodeChar) {
             ch = rowChars[c];
@@ -532,7 +502,6 @@
             ch = rowChars[c];
           }
 
-          // 计算 3 股交织游走流光对该字符的实时光谱染色与亮度托举（背景保持绝对纯净克莱因蓝）
           let nebW = 0;
           let nebR = 0;
           let nebG = 0;
@@ -548,7 +517,7 @@
               const u0 = 1 - rn;
               const s0 = u0 * u0 * (3 - 2 * u0);
               const wi = s0 * (0.30 + 0.70 * s0) * lb.strength;
-              // 极角旋涡色散：同一股流光不同角度呈现柔和的冰蓝/淡紫红/奶油白交织
+
               const ang = Math.atan2(ndy, ndx) * 0.15915494;
               const sp = sampleSpectrum(lb.hue + ang * 0.24 - rn * 0.28, !isHero);
               nebW += wi;
@@ -557,7 +526,7 @@
               nebB += sp[2] * wi;
             }
           }
-          // 加深字符变色：流光经过处直接全额染成鲜明极光色，非流光区保持沉静深蓝以拉开强烈层次
+
           const nebMix = Math.min(1.0, Math.pow(Math.min(1.2, nebW), 0.78) * 0.98);
           const hasNeb = nebW > 0.001;
           const tR = hasNeb ? nebR / nebW : 0;
