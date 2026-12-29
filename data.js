@@ -1,7 +1,3 @@
-// ============================================================
-// 站点配置文件 —— 以后做出满意的作品，往 works 里加一条即可
-// ============================================================
-
 window.SITE_DATA = {
   handle: "INDEX",
   location: "GMT+8",
@@ -16,7 +12,6 @@ window.SITE_DATA = {
     ctaSecondary: { label: "GitHub", href: "https://github.com/lusazom-sketch" }
   },
 
-  // 等做出真正满意的作品再逐条添加；留空时页面会自动显示极简“整理中”状态
   works: [
     {
       id: "01",
@@ -42,7 +37,6 @@ window.SITE_DATA = {
     }
   ],
 
-  // 底部外链
   links: [
     { label: "GitHub", href: "https://github.com/lusazom-sketch" }
   ]
