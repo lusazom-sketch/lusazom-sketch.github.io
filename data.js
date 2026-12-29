@@ -18,18 +18,28 @@ window.SITE_DATA = {
 
   // 等做出真正满意的作品再逐条添加；留空时页面会自动显示极简“整理中”状态
   works: [
-    // 示例格式（取消注释即可启用）：
-    // {
-    //   id: "01",
-    //   type: "TOOL",
-    //   year: "2026",
-    //   status: "OPEN SOURCE",
-    //   title: "项目名称",
-    //   subtitle: "一句话说明",
-    //   desc: "简短介绍这个工具解决什么问题。",
-    //   tags: ["Python", "CLI"],
-    //   link: "https://github.com/lusazom-sketch/repo"
-    // }
+    {
+      id: "01",
+      type: "EXPERIMENT",
+      year: "2026",
+      status: "LIVE",
+      title: "宁息 SOMNIA",
+      subtitle: "临床级午夜助眠与梦境建档中心",
+      desc: "单文件纯前端交互网页实验，打开即用。",
+      tags: ["HTML", "Interactive"],
+      link: "./ningxi/"
+    },
+    {
+      id: "02",
+      type: "EXPERIMENT",
+      year: "2026",
+      status: "LIVE",
+      title: "幸福里智慧社区",
+      subtitle: "物业综合服务门户",
+      desc: "单文件纯前端交互网页实验，打开即用。",
+      tags: ["HTML", "Interactive"],
+      link: "./xingfuli/"
+    }
   ],
 
   // 底部外链
