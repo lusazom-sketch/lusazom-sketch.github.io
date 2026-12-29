@@ -60,21 +60,28 @@
     { kx: 2.8,  ky: 11.4, speed: 1.24, amp: 0.16, steep: 0.36 }  // 纤细呼吸微涌
   ];
 
-  // 高饱和海洋极光光谱（在纯净克莱因蓝底上清晰夺目、交织感极强）
+  // 黑金 × 青金石克莱因蓝点缀（白大理石 Hero 与黑曜石 Footer 共用）
   const PRISM_STOPS = [
-    [72, 242, 255],  // 0: 极光冰青
-    [92, 255, 206],  // 1: 荧光海薄荷
-    [255, 92, 162],  // 2: 棱镜珊瑚玫红
-    [255, 214, 108]  // 3: 暖琥珀奶油金
+    [158, 124, 68],  // 0: 古铜暗金
+    [194, 158, 86],  // 1: 浅鎏金
+    [28, 25, 22],    // 2: 黑曜石雕墨
+    [0, 47, 167]     // 3: 一抹青金石克莱因蓝
+  ];
+  const FOOTER_STOPS = [
+    [196, 160, 90],  // 0: 暖流金
+    [239, 231, 212], // 1: 暖大理石白
+    [34, 88, 212],   // 2: 暗夜克莱因蓝光
+    [140, 109, 63]   // 3: 古铜金
   ];
 
-  function sampleSpectrum(t) {
+  function sampleSpectrum(t, darkMode) {
+    const stops = darkMode ? FOOTER_STOPS : PRISM_STOPS;
     const f = ((t % 1) + 1) % 1 * 4.0;
     const i0 = Math.floor(f) % 4;
     const i1 = (i0 + 1) % 4;
     const k = f - Math.floor(f);
-    const a = PRISM_STOPS[i0];
-    const b = PRISM_STOPS[i1];
+    const a = stops[i0];
+    const b = stops[i1];
     return [
       a[0] + (b[0] - a[0]) * k,
       a[1] + (b[1] - a[1]) * k,
@@ -543,7 +550,7 @@
               const wi = s0 * (0.30 + 0.70 * s0) * lb.strength;
               // 极角旋涡色散：同一股流光不同角度呈现柔和的冰蓝/淡紫红/奶油白交织
               const ang = Math.atan2(ndy, ndx) * 0.15915494;
-              const sp = sampleSpectrum(lb.hue + ang * 0.24 - rn * 0.28);
+              const sp = sampleSpectrum(lb.hue + ang * 0.24 - rn * 0.28, !isHero);
               nebW += wi;
               nebR += sp[0] * wi;
               nebG += sp[1] * wi;
@@ -553,9 +560,9 @@
           // 加深字符变色：流光经过处直接全额染成鲜明极光色，非流光区保持沉静深蓝以拉开强烈层次
           const nebMix = Math.min(1.0, Math.pow(Math.min(1.2, nebW), 0.78) * 0.98);
           const hasNeb = nebW > 0.001;
-          const tR = hasNeb ? nebR / nebW : 72;
-          const tG = hasNeb ? nebG / nebW : 242;
-          const tB = hasNeb ? nebB / nebW : 255;
+          const tR = hasNeb ? nebR / nebW : (isHero ? 158 : 196);
+          const tG = hasNeb ? nebG / nebW : (isHero ? 124 : 160);
+          const tB = hasNeb ? nebB / nebW : (isHero ? 68 : 90);
 
           if (totalFoam > 0.12) {
             const isBrightTip = totalFoam > 0.56;
@@ -571,19 +578,20 @@
             const sprayLift = totalFoam > 0.72 && spark > 0.68 ? -(1.2 + (totalFoam - 0.72) * 5.0) : 0;
 
             const f = Math.min(1, totalFoam + (isCodeChar ? 0.10 : 0));
-            const alpha = Math.min(1.0, (0.52 + f * 0.48 + (isCodeChar ? 0.08 : 0) + nebMix * 0.25) * leftFade);
-            let rCol = 168 + f * 87;
-            let gCol = 202 + f * 53;
-            let bCol = 255 - (f > 0.55 && f < 0.85 ? 14 : 0);
+            const alpha = isHero
+              ? Math.min(0.88, (0.28 + f * 0.46 + (isCodeChar ? 0.08 : 0) + nebMix * 0.16) * leftFade)
+              : Math.min(0.92, (0.38 + f * 0.44 + (isCodeChar ? 0.08 : 0) + nebMix * 0.18) * leftFade);
+            let rCol = isHero ? 38 + (1 - f) * 44 : 190 + f * 52;
+            let gCol = isHero ? 33 + (1 - f) * 34 : 168 + f * 58;
+            let bCol = isHero ? 26 + (1 - f) * 24 : 112 + f * 96;
 
-            // 浪花边缘显著染上极光光谱色，仅最尖锐的浪沫保留晶莹纯白
-            const foamTint = nebMix * (1 - f * 0.35) * 0.90;
+            const foamTint = nebMix * (isHero ? 0.78 : 0.72);
             rCol = Math.round(rCol + (tR - rCol) * foamTint);
             gCol = Math.round(gCol + (tG - gCol) * foamTint);
             bCol = Math.round(bCol + (tB - bCol) * foamTint);
 
-            if (totalFoam > 0.76 && spark > 0.55) {
-              ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.30).toFixed(3)})`;
+            if (!isHero && totalFoam > 0.76 && spark > 0.55) {
+              ctx.fillStyle = `rgba(243, 238, 228, ${(alpha * 0.24).toFixed(3)})`;
               ctx.fillText(ch, x, y + sprayLift - 0.8);
             }
             ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
@@ -593,13 +601,14 @@
               ctx.font = regularFont;
               usingCrestFont = false;
             }
-            // 流光外压低成安静深蓝，流光内全额染色+明显提亮，肉眼一眼看清三股极光在字符海里流动
-            const baseAlpha = Math.max(0.28, (0.28 + waveHeight * 0.34) * leftFade);
-            const bodyAlpha = Math.min(0.98, baseAlpha + nebMix * 0.56 + (isCodeChar ? 0.16 : 0));
+            const baseAlpha = isHero
+              ? Math.max(0.08, (0.08 + waveHeight * 0.14) * leftFade)
+              : Math.max(0.14, (0.14 + waveHeight * 0.20) * leftFade);
+            const bodyAlpha = Math.min(isHero ? 0.58 : 0.74, baseAlpha + nebMix * 0.34 + (isCodeChar ? 0.10 : 0));
 
-            const bR = (isCodeChar ? 108 : 66) + waveHeight * 52;
-            const bG = (isCodeChar ? 156 : 118) + waveHeight * 52;
-            const bB = 255;
+            const bR = isHero ? 42 : 120;
+            const bG = isHero ? 38 : 104;
+            const bB = isHero ? 34 : 74;
 
             const rCol = Math.round(bR + (tR - bR) * nebMix);
             const gCol = Math.round(bG + (tG - bG) * nebMix);
