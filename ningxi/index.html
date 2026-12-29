@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F9FB">
+<title>宁息 SOMNIA — 临床级午夜助眠与梦境建档中心</title>
+<style>
+:root {
+  --bg: #F6F9FB;
+  --fg: #132028;
+  --accent: #2C7E8A;
+  --d: 0;
+  --card: color-mix(in srgb, var(--bg) 72%, #ffffff);
+  --line: color-mix(in srgb, var(--fg) 11%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 58%, transparent);
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  line-height: 1.7;
+  overflow-x: hidden;
+  transition: background-color 0.25s linear, color 0.25s linear;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+/* 医疗冰冷晕影与微噪点 */
+.fx-vignette, .fx-scan {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+.fx-vignette {
+  opacity: calc(max(0, var(--d) - 0.16) * 1.15);
+  background: radial-gradient(circle at 50% 45%, transparent 30%, rgba(2, 6, 12, 0.92) 100%);
+}
+.fx-scan {
+  opacity: calc(max(0, var(--d) - 0.35) * 0.18);
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(160, 210, 230, 0.08) 4px);
+}
+
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+section { position: relative; }
+
+/* ---------- 顶部极简医疗导航栏 ---------- */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 80;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.brand-ring {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2.2px solid var(--accent);
+  position: relative;
+  flex-shrink: 0;
+}
+.brand-ring::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.65;
+  animation: pulseOrb 4s ease-in-out infinite;
+}
+@keyframes pulseOrb { 50% { transform: scale(0.55); opacity: 0.25; } }
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 28px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.nav-links a:hover { color: var(--fg); }
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sound-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sound-btn.on .sound-dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* 顶部临床遥测状态条（PC/PE全可见） */
+.telemetry-bar {
+  margin-top: 62px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+}
+.telemetry-bar .wrap {
+  min-height: 36px;
+  padding-top: 6px; padding-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.t-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #2AA39B;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+body.deep .t-dot { background: #D9363E; animation: blinkRed 1s infinite; }
+@keyframes blinkRed { 50% { opacity: 0.2; } }
+
+/* ---------- 通用医疗排版 ---------- */
+.sec { padding: 88px 0; }
+.kicker {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 5.2vw, 54px);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+}
+h1 em { font-style: normal; color: var(--accent); }
+h2 {
+  font-family: var(--serif);
+  font-size: clamp(25px, 3.8vw, 38px);
+  line-height: 1.24;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.lead {
+  font-size: clamp(15px, 1.8vw, 17px);
+  color: var(--muted);
+  max-width: 590px;
+}
+.center { text-align: center; }
+.center .lead { margin-inline: auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s, background 0.3s;
+}
+.btn:active { transform: scale(0.97); }
+.btn.ghost {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+
+/* ---------- 1. HERO + 流体呼吸引导球 ---------- */
+.hero { padding: 56px 0 74px; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 44px;
+  align-items: center;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.meta-val { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+.meta-lbl { font-size: 12px; color: var(--muted); }
+
+.breath-card {
+  position: relative;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 26px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 24px 60px -34px rgba(14, 52, 62, 0.22);
+}
+#breathCanvas { width: min(260px, 68vw); height: min(260px, 68vw); display: block; }
+.breath-caption {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- 2. 睡眠五阶段 EEG 脑电图谱 ---------- */
+.eeg-panel {
+  margin-top: 34px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  overflow: hidden;
+}
+.stage-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.stage-tabs::-webkit-scrollbar { display: none; }
+.stage-tab {
+  flex: 1 0 auto;
+  min-height: 50px;
+  padding: 12px 16px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.stage-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.stage-tab.weird { color: #B22F36; }
+.stage-tab.weird.active { border-bottom-color: #C93038; background: rgba(201, 48, 56, 0.08); }
+
+.eeg-body {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 24px;
+  padding: 24px;
+  align-items: center;
+}
+.eeg-screen {
+  border-radius: 14px;
+  background: #0A1116;
+  border: 1px solid rgba(110, 175, 190, 0.2);
+  padding: 12px;
+}
+#eegCanvas { width: 100%; height: 175px; display: block; }
+.eeg-info h3 { font-size: 19px; margin-bottom: 8px; }
+.eeg-info p { font-size: 14.5px; color: var(--muted); }
+.eeg-tag {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.eeg-tag.danger { background: rgba(201, 48, 56, 0.16); color: #D43840; }
+
+/* ---------- 3. 临床受试者反馈 ---------- */
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 34px;
+}
+.rev-card {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rev-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.rev-quote { font-size: 14.5px; line-height: 1.75; }
+.rev-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ---------- 4. 交互式《清醒度临床自测》量表 ---------- */
+.quiz-box {
+  max-width: 680px;
+  margin: 34px auto 0;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 28px 22px;
+  text-align: left;
+}
+.q-block {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.q-block:last-of-type { border-bottom: 0; margin-bottom: 14px; }
+.q-title { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; }
+.q-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.q-opt {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-align: center;
+}
+.q-opt.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  font-weight: 700;
+}
+.diag-sheet {
+  display: none;
+  margin-top: 22px;
+  padding: 22px 18px;
+  border-radius: 14px;
+  background: rgba(10, 15, 22, 0.86);
+  border: 1px solid rgba(217, 54, 62, 0.55);
+  color: #DCE4EC;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.85;
+  position: relative;
+}
+.diag-sheet.show { display: block; animation: diagFade 0.5s ease; }
+@keyframes diagFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.diag-stamp {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border: 1.5px solid #E0414A;
+  color: #FF5E66;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- 5. 夜间音频样本播放器 ---------- */
+.audio-list {
+  max-width: 720px;
+  margin: 34px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sample-card {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+.sample-card.danger-playing {
+  border-color: rgba(217, 54, 62, 0.7);
+  background: rgba(90, 14, 20, 0.22);
+}
+.play-circle {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  display: grid; place-items: center;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sample-card.danger-playing .play-circle {
+  background: rgba(217, 54, 62, 0.28);
+  color: #FF666E;
+  border-color: #D9363E;
+}
+.sample-meta { flex: 1; min-width: 0; }
+.sample-title { font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sample-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  margin-top: 9px;
+}
+.wave-bars span {
+  flex: 1;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 2px;
+  height: 25%;
+  transition: height 0.15s;
+}
+.sample-card.playing .wave-bars span { animation: eqAnim 0.7s ease-in-out infinite alternate; }
+.sample-card.danger-playing .wave-bars span { background: #E34850; }
+@keyframes eqAnim { from { height: 20%; } to { height: 96%; } }
+
+/* ---------- 6. ICU 心电监护终端（心率归零） ---------- */
+.icu-sec { min-height: 175vh; padding: 0; }
+.icu-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.icu-monitor {
+  width: min(740px, 100%);
+  border-radius: 18px;
+  background: #05090E;
+  border: 1px solid rgba(110, 175, 195, 0.24);
+  padding: 20px;
+  box-shadow: 0 28px 80px -24px rgba(0, 0, 0, 0.85);
+}
+.icu-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #7994A4;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.icu-main {
+  display: grid;
+  grid-template-columns: 1fr 145px;
+  gap: 16px;
+  align-items: center;
+}
+#ecgCanvas {
+  width: 100%;
+  height: 150px;
+  background: #03060A;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: block;
+}
+.bpm-box {
+  text-align: right;
+  font-family: var(--mono);
+}
+.bpm-num {
+  font-size: clamp(42px, 8vw, 58px);
+  font-weight: 800;
+  line-height: 1;
+  color: #36D399;
+}
+.bpm-num.flat { color: #E83C44; }
+.bpm-unit { font-size: 12px; color: #7C92A0; margin-top: 4px; }
+.icu-verdict {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: #B4C2CC;
+  min-height: 48px;
+}
+
+/* ---------- 7. 终幕：天花板凝视 ---------- */
+.end-sec { min-height: 140vh; padding: 0; }
+.end-stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  gap: 24px;
+}
+#ceilingCanvas {
+  width: min(290px, 74vw);
+  height: min(290px, 74vw);
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+}
+.end-poem {
+  max-width: 520px;
+  font-family: var(--serif);
+  font-size: clamp(19px, 4.3vw, 26px);
+  line-height: 1.75;
+  color: #CBD5DF;
+}
+.end-poem strong {
+  display: block;
+  margin-top: 10px;
+  color: #E23D45;
+  font-weight: 700;
+}
+
+footer {
+  padding: 44px 20px 64px;
+  text-align: center;
+  font-size: 13px;
+  color: #6B7B88;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.foot-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.foot-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.04);
+  color: #CBD6E0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.foot-btn.reset-btn { display: none; border-color: rgba(226, 61, 69, 0.5); color: #F0959A; }
+body.nightmare .foot-btn.reset-btn { display: inline-flex; align-items: center; }
+
+.wake-float {
+  position: fixed;
+  right: 14px; bottom: 16px;
+  z-index: 85;
+  display: none;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.9);
+  border: 1px solid rgba(226, 61, 69, 0.55);
+  color: #F0A3A7;
+  font-size: 12.5px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+body.nightmare .wake-float { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- 手机端 PE 专项适配 ---------- */
+@media (max-width: 820px) {
+  .nav-links { display: none; }
+  .hero { padding: 34px 0 54px; }
+  .hero-grid, .eeg-body, .review-grid, .icu-main { grid-template-columns: 1fr; }
+  .q-opts { grid-template-columns: 1fr; }
+  .bpm-box { text-align: left; display: flex; align-items: baseline; gap: 10px; }
+  .sec { padding: 64px 0; }
+}
+@media (max-width: 440px) {
+  .brand { font-size: 15px; }
+  .sound-btn { font-size: 12px; padding: 0 11px; }
+  .sample-card { padding: 14px; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="fx-vignette"></div>
+<div class="fx-scan"></div>
+
+<!-- 顶部导航 -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-ring"></span>
+      <span id="brandName">宁息 SOMNIA</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#stages" id="nav1">睡眠图谱</a></li>
+      <li><a href="#reviews" id="nav2">临床反馈</a></li>
+      <li><a href="#quiz" id="nav3">清醒自测</a></li>
+      <li><a href="#samples" id="nav4">夜间采样</a></li>
+    </ul>
+    <button class="sound-btn" id="soundBtn" type="button">
+      <span class="sound-dot"></span>
+      <span id="soundLabel">助眠声景：关</span>
+    </button>
+  </div>
+</nav>
+
+<!-- 顶部遥测栏（手机与电脑通用文案腐化通道） -->
+<div class="telemetry-bar">
+  <div class="wrap">
+    <span><span class="t-dot"></span><span id="teleLeft">SOMNIA LAB // 临床助眠中心 · 状态：开放接诊</span></span>
+    <span id="teleRight">当前采样频率 256Hz</span>
+  </div>
+</div>
+
+<!-- 1. HERO 首屏 + 呼吸引导球 -->
+<section id="top" class="hero" data-bg="#F6F9FB" data-fg="#132028" data-ac="#2C7E8A" data-d="0">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="pill" id="heroPill">临床级非侵入式睡眠监测与节律引导</div>
+      <h1 id="heroTitle">找回婴儿般的<em>深度好眠。</em></h1>
+      <p class="lead" id="heroLead">宁息通过微声波呼吸节律与夜间脑电建模，帮助受试者更快脱离焦躁的浅睡状态，安稳沉入彻底无梦的深层静默。</p>
+      <div class="hero-actions">
+        <a href="#quiz" class="btn" id="heroCta1">开始 60 秒清醒度自测</a>
+        <button type="button" class="btn ghost" id="heroSoundBtn">♪ 开启临床助眠白噪音</button>
+      </div>
+      <div class="hero-meta">
+        <div>
+          <div class="meta-val" id="mVal1">4.2 min</div>
+          <div class="meta-lbl" id="mLbl1">平均入睡耗时</div>
+        </div>
+        <div>
+          <div class="meta-val" id="mVal2">98.4%</div>
+          <div class="meta-lbl" id="mLbl2">醒后失忆舒适度</div>
+        </div>
+        <div>
+          <div class="meta-val" id="mVal3">03:17</div>
+          <div class="meta-lbl" id="mLbl3">每日静默校准点</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="breath-card">
+      <canvas id="breathCanvas" width="280" height="280"></canvas>
+      <div class="breath-caption" id="breathCaption">请跟随光环节奏缓慢呼吸，放松眼睑</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 睡眠五阶段图谱（隐藏的阶段 0） -->
+<section id="stages" class="sec" data-bg="#ECF2F5" data-fg="#142028" data-ac="#2B7481" data-d="0.16">
+  <div class="wrap">
+    <span class="kicker">POLYSOMNOGRAPHY // 脑电周期</span>
+    <h2>人类睡眠的五个阶段</h2>
+    <p class="lead">传统医学将睡眠分为四个阶段。宁息在对 4,100 名长期受试者进行整夜脑电追踪后，记录下了被人类记忆机制自动擦除的第五阶段。</p>
+
+    <div class="eeg-panel">
+      <div class="stage-tabs" id="stageTabs">
+        <button type="button" class="stage-tab active" data-st="n1">N1 入睡期</button>
+        <button type="button" class="stage-tab" data-st="n2">N2 浅睡期</button>
+        <button type="button" class="stage-tab" data-st="n3">N3 深度慢波</button>
+        <button type="button" class="stage-tab" data-st="rem">REM 梦境期</button>
+        <button type="button" class="stage-tab weird" data-st="s0">阶段 0（03:17 - 03:21）</button>
+      </div>
+      <div class="eeg-body">
+        <div class="eeg-screen">
+          <canvas id="eegCanvas" width="520" height="175"></canvas>
+        </div>
+        <div class="eeg-info">
+          <h3 id="stTitle">N1 阶段 · 意识过渡期</h3>
+          <p id="stDesc">肌肉张力开始放松，脑电波由清醒时的 α 波转为低幅 θ 波。此时受试者对环境声音仍有微弱感知，容易出现踩空坠落感。</p>
+          <span class="eeg-tag" id="stTag">频率：4–7 Hz · 常规生理节律</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 临床受试者反馈 -->
+<section id="reviews" class="sec" data-bg="#D4DFE5" data-fg="#162129" data-ac="#376273" data-d="0.34">
+  <div class="wrap center">
+    <span class="kicker">CLINICAL ARCHIVE // 随访记录</span>
+    <h2>来自长期受试者的真实反馈</h2>
+    <p class="lead">所有评价均在受试者“确认自己已清醒”的情况下完成填写。</p>
+
+    <div class="review-grid">
+      <article class="rev-card">
+        <div class="rev-head"><span>受试者 #0314 · 陈女士</span><span>使用 14 晚</span></div>
+        <p class="rev-quote">“以前焦虑失眠到凌晨两点，用了宁息之后，现在只要听三分钟导引声就能彻底断片。唯一的小插曲是早上醒来时，卧室门总是虚掩着一条刚好够一只眼睛往里看的缝。”</p>
+        <div class="rev-foot">睡眠质量评分：★★★★★</div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-head"><span>受试者 #0641 · 周先生</span><span>使用 41 晚</span></div>
+        <p class="rev-quote">“睡得非常沉，就是最近每次天亮醒来，书桌旁那把木椅子都会离床头更近十厘米。主治医生安抚说是我的梦游习惯，可我昨晚睡前在椅子腿上绑了红绳，今早绳子是从内侧被整齐剪断的。”</p>
+        <div class="rev-foot">睡眠质量评分：★★★★★ · 备注：已停药观察</div>
+      </article>
+
+      <article class="rev-card">
+        <div class="rev-head"><span>受试者 #0892 · [已归档]</span><span>使用 188 晚</span></div>
+        <p class="rev-quote">“我很喜欢宁息。我已经记不清上次真正睁眼是什么时候了。如果你现在正逐字读到这里，别觉得奇怪——这段评价其实是你上一次在阶段 0 坐起来时，借用我的编号写给自己的。”</p>
+        <div class="rev-foot" style="color:#A62D34;">状态：持续深度睡眠中（请勿尝试唤醒）</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 交互式《清醒度临床自测》量表 -->
+<section id="quiz" class="sec" data-bg="#9DAAB3" data-fg="#121A20" data-ac="#7E353E" data-d="0.52">
+  <div class="wrap center">
+    <span class="kicker">LUCIDITY CHECK // 清醒确认量表</span>
+    <h2>你确定自己此刻正醒着吗？</h2>
+    <p class="lead">在进入深度建档前，请如实完成以下 4 项基础神经认知确认（点选后生成报告）。</p>
+
+    <div class="quiz-box">
+      <div class="q-block" data-q="1">
+        <div class="q-title">01. 你此刻是在怎样的环境里阅读这块屏幕？</div>
+        <div class="q-opts">
+          <button type="button" class="q-opt selected">房间里只有我一人</button>
+          <button type="button" class="q-opt">身边还有其他人</button>
+          <button type="button" class="q-opt">我不太确定</button>
+        </div>
+      </div>
+
+      <div class="q-block" data-q="2">
+        <div class="q-title">02. 你上一次明确记得自己“睁开眼睛醒来”，是什么时候？</div>
+        <div class="q-opts">
+          <button type="button" class="q-opt">几小时之前</button>
+          <button type="button" class="q-opt selected">今天早晨</button>
+          <button type="button" class="q-opt">我突然想不起来了</button>
+        </div>
+      </div>
+
+      <div class="q-block" data-q="3">
+        <div class="q-title">03. 刚才往下滑动页面的时候，你眼角余光有注意到房间阴影动了一下吗？</div>
+        <div class="q-opts">
+          <button type="button" class="q-opt selected">绝对没有</button>
+          <button type="button" class="q-opt">我不敢转头确认</button>
+          <button type="button" class="q-opt">好像有一点</button>
+        </div>
+      </div>
+
+      <div class="q-block" data-q="4">
+        <div class="q-title">04. 如果现在告诉你这只是一场正在进行的阶段 0 梦境，你会怎么做？</div>
+        <div class="q-opts">
+          <button type="button" class="q-opt selected">立刻关闭网页</button>
+          <button type="button" class="q-opt">继续往下看</button>
+          <button type="button" class="q-opt">试着叫醒自己</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="diagBtn" style="width:100%">生成临床清醒度诊断书</button>
+
+      <div class="diag-sheet" id="diagSheet"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 夜间音频监测样本（真实 Web Audio 合成试听！） -->
+<section id="samples" class="sec" data-bg="#3D4A54" data-fg="#E1E9F0" data-ac="#BD343D" data-d="0.68">
+  <div class="wrap center">
+    <span class="kicker">ACOUSTIC TELEMETRY // 床头声学采集</span>
+    <h2>夜间卧室录音归档样本</h2>
+    <p class="lead">点击播放键试听临床床头麦克风在三个时间点捕获的真实呼吸声学模型（纯本地实时合成，建议佩戴耳机）。</p>
+
+    <div class="audio-list">
+      <div class="sample-card" id="cardS1">
+        <button type="button" class="play-circle" data-sample="1" aria-label="播放样本1">▶</button>
+        <div class="sample-meta">
+          <div class="sample-title">
+            <span>样本 #01 · 01:12 · 常规深睡呼吸</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">14 次/分 · 正常</span>
+          </div>
+          <div class="sample-sub">节律平稳，吸呼比 1:1.4，房间底噪安静。</div>
+          <div class="wave-bars"></div>
+        </div>
+      </div>
+
+      <div class="sample-card" id="cardS2">
+        <button type="button" class="play-circle" data-sample="2" aria-label="播放样本2">▶</button>
+        <div class="sample-meta">
+          <div class="sample-title">
+            <span>样本 #02 · 02:48 · 异常呼吸停顿与低语</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">呼吸暂停 19s</span>
+          </div>
+          <div class="sample-sub">受试者呼吸完全停止期间，距离枕边 40cm 处录到微弱低频耳语。</div>
+          <div class="wave-bars"></div>
+        </div>
+      </div>
+
+      <div class="sample-card" id="cardS3">
+        <button type="button" class="play-circle" data-sample="3" aria-label="播放样本3">▶</button>
+        <div class="sample-meta">
+          <div class="sample-title">
+            <span id="s3Title">样本 #03 · 03:19 · 阶段 0（独居房间 · 双人呼吸）</span>
+            <span id="s3Badge" style="font-family:var(--mono);font-size:12px;color:#EE5860">异常双声源</span>
+          </div>
+          <div class="sample-sub" id="s3Sub">档案注明该卧室仅有一名独居受试者，但音频中存在另一道贴近床沿、频率更急促的湿冷呼吸。</div>
+          <div class="wave-bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ICU 心电监护仪终端（滚动驱动心率归零） -->
+<section id="icu" class="icu-sec" data-bg="#0B1117" data-fg="#CCD6E0" data-ac="#D9363E" data-d="0.88">
+  <div class="icu-stick">
+    <div class="icu-monitor">
+      <div class="icu-top">
+        <span>SOMNIA ICU MONITOR // BED-00</span>
+        <span id="icuDevice">LINK: DETECTING...</span>
+      </div>
+      <div class="icu-main">
+        <canvas id="ecgCanvas" width="520" height="150"></canvas>
+        <div class="bpm-box">
+          <div class="bpm-num" id="bpmNum">68</div>
+          <div class="bpm-unit" id="bpmUnit">BPM · 窦性心律</div>
+        </div>
+      </div>
+      <div class="icu-verdict" id="icuVerdict">
+        正在同步受试者体征读数……请保持手指不要离开屏幕。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 终幕：天花板凝视 -->
+<section id="ceiling" class="end-sec" data-bg="#020407" data-fg="#C7D2DC" data-ac="#E03841" data-d="1">
+  <div class="end-stick">
+    <canvas id="ceilingCanvas" width="320" height="320" role="button" tabindex="0" aria-label="天花板凝视"></canvas>
+    <div class="end-poem" id="endPoem">
+      闭上眼，不要抬头看天花板。<br>
+      它已经趴在那里静静看着你睡了 <span id="staySecs" style="font-family:var(--mono);color:#E24750;">0</span> 秒。
+      <strong>晚安。别再假装自己醒着了。</strong>
+    </div>
+  </div>
+</section>
+
+<footer data-bg="#020407" data-fg="#7B8B99" data-ac="#E03841" data-d="1">
+  <p id="footerCopy">© 2026 宁息 SOMNIA 睡眠研究实验室 · 受试者建档已完成</p>
+  <p style="margin-top:6px;opacity:0.65;">纯虚构心理模拟恐怖互动网页 · 你现在确实是醒着的（应该吧）</p>
+  <div class="foot-actions">
+    <button type="button" class="foot-btn" id="tryWakeBtn">↑ 尝试醒来（返回顶部）</button>
+    <button type="button" class="foot-btn reset-btn" id="resetDreamBtn">↺ 强制清醒 / 重置初始状态</button>
+  </div>
+</footer>
+
+<button type="button" class="wake-float" id="wakeFloatBtn">↺ 醒来失败 · 强制重置梦境</button>
+
+<script>
+(() => {
+  /* =========================================================
+     1. 访客终端信息与波形装饰生成
+     ========================================================= */
+  function detectDevice() {
+    const ua = navigator.userAgent;
+    if (/iPhone/i.test(ua)) return 'iPhone 手持发光屏';
+    if (/iPad/i.test(ua)) return 'iPad 屏幕';
+    if (/Android/i.test(ua)) return '安卓手机屏幕';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'Mac 电脑显示器';
+    if (/Windows/i.test(ua)) return 'Windows 显示器';
+    return '发光电子屏幕';
+  }
+  const DEV = detectDevice();
+  const startTs = Date.now();
+  document.getElementById('icuDevice').textContent = `SUBJECT DEVICE: ${DEV}`;
+
+  // 初始化波形条
+  document.querySelectorAll('.wave-bars').forEach((box, idx) => {
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('span');
+      s.style.animationDelay = `${(i * 0.06 + idx * 0.2).toFixed(2)}s`;
+      s.style.height = `${18 + Math.round(Math.abs(Math.sin(i * 0.7 + idx)) * 62)}%`;
+      box.appendChild(s);
+    }
+  });
+
+  setInterval(() => {
+    const sec = Math.floor((Date.now() - startTs) / 1000);
+    const el = document.getElementById('staySecs');
+    if (el) el.textContent = sec;
+  }, 1000);
+
+  /* =========================================================
+     2. Web Audio 临床助眠声景 + 3 段可点击试听的夜间录音样本
+     ========================================================= */
+  let ac = null;
+  let ambientOn = false;
+  let masterGain = null;
+  let padGain = null;
+  let padOsc1 = null;
+  let padOsc2 = null;
+  let subGain = null;
+  let flatToneGain = null;
+  let noiseBuf = null;
+  let depth = 0;
+
+  let sampleStopper = null;
+  let activeSampleId = null;
+
+  function ensureAudio() {
+    if (ac) {
+      if (ac.state === 'suspended') ac.resume();
+      return true;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ac = new AC();
+
+    // 生成柔和粉红噪声缓冲
+    const len = ac.sampleRate * 4;
+    noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.996 * b0 + w * 0.025;
+      b1 = 0.985 * b1 + w * 0.030;
+      b2 = 0.940 * b2 + w * 0.045;
+      ch[i] = (b0 + b1 + b2) * 0.55;
+    }
+
+    masterGain = ac.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(ac.destination);
+
+    // 治愈感浅睡双音垫（随着深入逐渐跑调降音高，变成不协和医疗窒息感）
+    padOsc1 = ac.createOscillator();
+    padOsc2 = ac.createOscillator();
+    padOsc1.type = 'sine';
+    padOsc2.type = 'sine';
+    padOsc1.frequency.value = 220;   // A3
+    padOsc2.frequency.value = 329.6; // E4 纯五度（非常安心）
+    const padFilter = ac.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.value = 600;
+    padGain = ac.createGain();
+    padGain.gain.value = 0.045;
+    padOsc1.connect(padFilter);
+    padOsc2.connect(padFilter);
+    padFilter.connect(padGain);
+    padGain.connect(masterGain);
+    padOsc1.start();
+    padOsc2.start();
+
+    // 深层低频压迫呼吸底噪
+    const subOsc = ac.createOscillator();
+    subOsc.type = 'triangle';
+    subOsc.frequency.value = 48;
+    const subF = ac.createBiquadFilter();
+    subF.type = 'lowpass';
+    subF.frequency.value = 95;
+    subGain = ac.createGain();
+    subGain.gain.value = 0.0001;
+    subOsc.connect(subF);
+    subF.connect(subGain);
+    subGain.connect(masterGain);
+    subOsc.start();
+
+    // 心率归零时的极轻远方监护长鸣（严格低音量保护听力）
+    const flatOsc = ac.createOscillator();
+    flatOsc.type = 'sine';
+    flatOsc.frequency.value = 880;
+    flatToneGain = ac.createGain();
+    flatToneGain.gain.value = 0.0001;
+    flatOsc.connect(flatToneGain);
+    flatToneGain.connect(masterGain);
+    flatOsc.start();
+
+    return true;
+  }
+
+  let isFlatline = false;
+  function updateAmbient(d) {
+    if (!ambientOn || !ac) return;
+    const now = ac.currentTime;
+    // 纯五度 329.6Hz 随着往下滚慢慢往下滑到刺冷的小二度/三全音 233Hz！
+    padOsc1.frequency.setTargetAtTime(220 - d * 68, now, 0.4);
+    padOsc2.frequency.setTargetAtTime(329.6 - d * 168, now, 0.4);
+    padGain.gain.setTargetAtTime(0.042 + d * 0.03, now, 0.3);
+    subGain.gain.setTargetAtTime(d > 0.38 ? (d - 0.38) * 0.22 : 0.0001, now, 0.35);
+    flatToneGain.gain.setTargetAtTime(isFlatline ? 0.022 : 0.0001, now, 0.25);
+  }
+
+  function toggleAmbient() {
+    if (!ensureAudio()) return;
+    ambientOn = !ambientOn;
+    masterGain.gain.setTargetAtTime(ambientOn ? 0.9 : 0.0001, ac.currentTime, 0.25);
+    document.getElementById('soundBtn').classList.toggle('on', ambientOn);
+    document.getElementById('soundLabel').textContent = ambientOn ? '助眠声景：开' : '助眠声景：关';
+    const hb = document.getElementById('heroSoundBtn');
+    if (hb) hb.textContent = ambientOn ? '♪ 临床助眠白噪音已开启' : '♪ 开启临床助眠白噪音';
+    if (ambientOn) updateAmbient(depth);
+  }
+  document.getElementById('soundBtn').addEventListener('click', toggleAmbient);
+  document.getElementById('heroSoundBtn').addEventListener('click', toggleAmbient);
+
+  // 合成三段不同惊悚程度的“夜间卧室录音样本”
+  function stopSample() {
+    if (sampleStopper) { sampleStopper(); sampleStopper = null; }
+    document.querySelectorAll('.sample-card').forEach(c => {
+      c.classList.remove('playing', 'danger-playing');
+      c.querySelector('.play-circle').textContent = '▶';
+    });
+    activeSampleId = null;
+  }
+
+  function playSample(id) {
+    if (activeSampleId === id) { stopSample(); return; }
+    stopSample();
+    if (!ensureAudio()) return;
+
+    activeSampleId = id;
+    const card = document.getElementById(`cardS${id}`);
+    card.classList.add('playing');
+    if (id === '3') {
+      card.classList.add('danger-playing');
+      document.getElementById('s3Badge').textContent = '● 实时同步中';
+      document.getElementById('s3Sub').textContent = `警告：第二道急促呼吸声的声源位置正位于你的 ${DEV} 后方约 60 厘米处。`;
+    }
+    card.querySelector('.play-circle').textContent = '■';
+
+    const nodes = [];
+    const timers = [];
+
+    // 呼吸声生成器：带通滤波噪音包络
+    function triggerBreath(freq, dur, vol, delay = 0) {
+      if (!ac) return;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      const flt = ac.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = freq;
+      flt.Q.value = 1.8;
+      const g = ac.createGain();
+      const t = ac.currentTime + delay;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + dur * 0.42);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt); flt.connect(g); g.connect(ac.destination);
+      src.start(t); src.stop(t + dur + 0.05);
+      nodes.push(src);
+    }
+
+    if (id === '1') {
+      // 平稳治愈慢呼吸
+      const loop = () => {
+        triggerBreath(520, 1.8, 0.09, 0);
+        triggerBreath(380, 2.2, 0.075, 2.0);
+      };
+      loop();
+      timers.push(setInterval(loop, 4600));
+    } else if (id === '2') {
+      // 呼吸突然卡断 + 诡异共振峰低语
+      const loop = () => {
+        triggerBreath(450, 1.2, 0.07, 0);
+        // 断续诡异耳语滤波脉冲
+        [1.8, 2.25, 2.7, 3.05].forEach((dly, i) => {
+          triggerBreath(980 + i * 190, 0.28, 0.085, dly);
+        });
+      };
+      loop();
+      timers.push(setInterval(loop, 4200));
+    } else if (id === '3') {
+      // 平稳呼吸 + 另一道紧贴耳边、频率加快且阴冷的双声道急促喘息
+      const slowLoop = () => triggerBreath(420, 2.1, 0.06, 0);
+      const fastLoop = () => {
+        triggerBreath(1350, 0.55, 0.13, 0);
+        triggerBreath(920, 0.65, 0.11, 0.65);
+      };
+      slowLoop();
+      timers.push(setInterval(slowLoop, 4300));
+      timers.push(setTimeout(() => {
+        fastLoop();
+        timers.push(setInterval(fastLoop, 1550));
+      }, 900));
+    }
+
+    // 14 秒自动结束避免无限循环
+    timers.push(setTimeout(stopSample, 14000));
+
+    sampleStopper = () => {
+      timers.forEach(t => { clearInterval(t); clearTimeout(t); });
+      nodes.forEach(n => { try { n.stop(); } catch (_) {} });
+    };
+  }
+
+  document.querySelectorAll('.play-circle').forEach(btn => {
+    btn.addEventListener('click', () => playSample(btn.dataset.sample));
+  });
+
+  /* =========================================================
+     3. 顶部呼吸引导流体圆环（前期治愈，偶发闪烁诡异提示，里世界彻底异化）
+     ========================================================= */
+  const breathCanvas = document.getElementById('breathCanvas');
+  const bCtx = breathCanvas.getContext('2d');
+  let nightmare = false;
+  let glitchWord = null;
+
+  setInterval(() => {
+    if (nightmare) return;
+    if (depth > 0.05 && Math.random() < 0.25) {
+      const pool = ['别眨眼', '不要醒来', '谁在床边', '继续往下滑'];
+      glitchWord = pool[Math.floor(Math.random() * pool.length)];
+      setTimeout(() => { glitchWord = null; }, 420);
+    }
+  }, 4800);
+
+  function drawBreath() {
+    const w = breathCanvas.width, h = breathCanvas.height;
+    const cx = w / 2, cy = h / 2;
+    bCtx.clearRect(0, 0, w, h);
+
+    const cycle = (Date.now() % 14000) / 14000; // 14秒呼吸周期
+    let phase = 0;
+    let label = '吸气';
+    if (cycle < 4/14) {
+      phase = cycle / (4/14);
+      label = '缓慢吸气';
+    } else if (cycle < 8/14) {
+      phase = 1;
+      label = '轻柔屏息';
+    } else {
+      phase = 1 - (cycle - 8/14) / (6/14);
+      label = '彻底呼出';
+    }
+
+    const ease = 0.5 - Math.cos(phase * Math.PI) / 2;
+    const baseR = 54 + ease * 48;
+
+    const col = nightmare ? '217, 54, 62' : '44, 126, 138';
+    for (let i = 3; i >= 1; i--) {
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, baseR + i * 14 * (0.6 + ease * 0.4), 0, Math.PI * 2);
+      bCtx.fillStyle = `rgba(${col}, ${0.09 / i})`;
+      bCtx.fill();
+    }
+
+    const grad = bCtx.createRadialGradient(cx, cy, 10, cx, cy, baseR);
+    grad.addColorStop(0, `rgba(${col}, 0.32)`);
+    grad.addColorStop(1, `rgba(${col}, 0.06)`);
+    bCtx.beginPath();
+    bCtx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    bCtx.fillStyle = grad;
+    bCtx.fill();
+    bCtx.lineWidth = 1.6;
+    bCtx.strokeStyle = `rgba(${col}, 0.72)`;
+    bCtx.stroke();
+
+    bCtx.fillStyle = nightmare ? '#F0B6BA' : (depth > 0.5 ? '#D8E3EC' : '#163038');
+    bCtx.font = '600 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+
+    if (nightmare) {
+      const s = Math.floor((Date.now() - startTs) / 1000);
+      bCtx.fillText('无法唤醒', cx, cy - 10);
+      bCtx.font = '500 12px monospace';
+      bCtx.fillText(`已沉睡 ${s + 2820} 秒`, cx, cy + 14);
+    } else {
+      bCtx.fillText(glitchWord || label, cx, cy);
+    }
+
+    requestAnimationFrame(drawBreath);
+  }
+  drawBreath();
+
+  /* =========================================================
+     4. 人类睡眠五阶段实时脑电波 EEG Canvas
+     ========================================================= */
+  const stageMeta = {
+    n1: {
+      title: 'N1 阶段 · 意识过渡期',
+      desc: '肌肉张力开始放松，脑电波由清醒时的 α 波转为低幅 θ 波。受试者对环境声仍有微弱感知，偶尔出现踩空坠落感。',
+      tag: '频率：4–7 Hz · 常规生理节律',
+      danger: false
+    },
+    n2: {
+      title: 'N2 阶段 · 浅度睡眠与睡眠纺锤波',
+      desc: '心率放缓，体温轻度下降，大脑开始屏蔽外界无关干扰信号，为进入深度修复期做准备。',
+      tag: '频率：12–14 Hz 纺锤波 · 常规生理节律',
+      danger: false
+    },
+    n3: {
+      title: 'N3 阶段 · 深度慢波修复期',
+      desc: '高振幅低频 δ 波主导，生长激素分泌，受试者极难被常规声音唤醒。',
+      tag: '频率：0.5–3 Hz · 深度无梦修复',
+      danger: false
+    },
+    rem: {
+      title: 'REM 阶段 · 快速眼动与梦境建构',
+      desc: '大脑皮层高度活跃而全身骨骼肌麻痹。所有清晰、具象的梦境——包括你在梦中阅读文字的错觉——大多发生在此阶段。',
+      tag: '频率：混合高频 · 梦境视觉激活',
+      danger: false
+    },
+    s0: {
+      title: '阶段 0 · 静默空窗期（03:17 - 03:21）',
+      desc: '每晚约 4 分钟，受试者的脑电图会先完全拉直，随即涌入一段不属于人类大脑的规整锯齿脉冲。监测录像显示，受试者在此期间会无声坐起面向墙壁，并在睁眼醒来前彻底遗忘自己曾经坐起来过。',
+      tag: '异常波形：非内源信号接入 · 记忆已被自动擦除',
+      danger: true
+    }
+  };
+
+  let curStage = 'n1';
+  const eegCanvas = document.getElementById('eegCanvas');
+  const eCtx = eegCanvas.getContext('2d');
+  let eegOffset = 0;
+
+  document.querySelectorAll('#stageTabs .stage-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#stageTabs .stage-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      curStage = btn.dataset.st;
+      const m = stageMeta[curStage];
+      document.getElementById('stTitle').textContent = m.title;
+      document.getElementById('stDesc').textContent = m.desc;
+      const tag = document.getElementById('stTag');
+      tag.textContent = m.tag;
+      tag.classList.toggle('danger', m.danger);
+    });
+  });
+
+  function drawEEG() {
+    const w = eegCanvas.width, h = eegCanvas.height;
+    eCtx.fillStyle = '#070E13';
+    eCtx.fillRect(0, 0, w, h);
+
+    // 医疗网格线
+    eCtx.strokeStyle = 'rgba(70, 130, 150, 0.14)';
+    eCtx.lineWidth = 1;
+    for (let x = 0; x < w; x += 26) { eCtx.beginPath(); eCtx.moveTo(x,0); eCtx.lineTo(x,h); eCtx.stroke(); }
+    for (let y = 0; y < h; y += 25) { eCtx.beginPath(); eCtx.moveTo(0,y); eCtx.lineTo(w,y); eCtx.stroke(); }
+
+    eegOffset += curStage === 's0' ? 0.08 : 0.05;
+    eCtx.beginPath();
+    eCtx.strokeStyle = curStage === 's0' ? '#E8424A' : '#40C4CE';
+    eCtx.lineWidth = 2;
+
+    for (let x = 0; x < w; x++) {
+      const t = x * 0.032 + eegOffset;
+      let y = h / 2;
+      if (curStage === 'n1') {
+        y += Math.sin(t * 2.2) * 18 + Math.sin(t * 5.7) * 7;
+      } else if (curStage === 'n2') {
+        const spindle = Math.pow(Math.sin(t * 0.45), 6);
+        y += Math.sin(t * 1.4) * 14 + Math.sin(t * 11) * 24 * spindle;
+      } else if (curStage === 'n3') {
+        y += Math.sin(t * 0.72) * 46 + Math.cos(t * 1.35) * 12;
+      } else if (curStage === 'rem') {
+        y += Math.sin(t * 5.4) * 15 + Math.sin(t * 9.8) * 11 + Math.cos(t * 2.7) * 9;
+      } else {
+        // 阶段 0：一段死寂直线 + 极其怪异的机械脉冲尖刺
+        const mod = (x + Math.floor(eegOffset * 38)) % 180;
+        if (mod > 68 && mod < 108) {
+          y += ((mod % 8 < 4) ? -52 : 48) * (1 - Math.abs(mod - 88) / 22);
+        } else {
+          y += (Math.random() - 0.5) * 1.2;
+        }
+      }
+      if (x === 0) eCtx.moveTo(x, y); else eCtx.lineTo(x, y);
+    }
+    eCtx.stroke();
+    requestAnimationFrame(drawEEG);
+  }
+  drawEEG();
+
+  /* =========================================================
+     5. 交互式《清醒度自测》问卷（无论选什么都确诊你正在做梦）
+     ========================================================= */
+  document.querySelectorAll('.q-block').forEach(blk => {
+    blk.querySelectorAll('.q-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        blk.querySelectorAll('.q-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+      });
+    });
+  });
+
+  document.getElementById('diagBtn').addEventListener('click', () => {
+    const btn = document.getElementById('diagBtn');
+    const sheet = document.getElementById('diagSheet');
+    btn.textContent = '正在核对脑电基线…';
+    setTimeout(() => {
+      const mins = Math.floor((Date.now() - startTs) / 60000) + 47;
+      const nowStr = new Date().toTimeString().slice(0, 5);
+      sheet.innerHTML =
+        `<div class="diag-stamp">临床确诊 // LUCIDITY FAILED</div>` +
+        `<div>受试者实时状态：<b>深度催眠中（清醒幻觉 · 阶段 0）</b></div>` +
+        `<div>已持续沉睡时长：<b>${mins} 分钟</b>（梦境虚构时钟：${nowStr}）</div>` +
+        `<div>虚构媒介识别：受试者正在梦中凭空构造一块 <b>${DEV}</b>，并试图用滑动网页确认自己处于现实。</div>` +
+        `<div style="color:#FF646C;margin-top:8px;">主治医师医嘱：不要尝试掐痛自己或大声喊叫来强行惊醒。此时此刻，床边那个正俯身听你呼吸的东西，非常讨厌有人在它面前突然睁眼。</div>`;
+      sheet.classList.add('show');
+      btn.textContent = '诊断报告已归档（请继续保持安静）';
+    }, 520);
+  });
+
+  /* =========================================================
+     6. 滚动驱动坠落 + ICU 心电监护（心率归零） + 里世界梦魇
+     ========================================================= */
+  const sections = [...document.querySelectorAll('section[data-bg], footer[data-bg]')];
+  let icuProg = 0;
+
+  function hexToRgb(h) {
+    const v = parseInt(h.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function lerpColor(c1, c2, t) {
+    const a = hexToRgb(c1), b = hexToRgb(c2);
+    return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)}, ${Math.round(a[1]+(b[1]-a[1])*t)}, ${Math.round(a[2]+(b[2]-a[2])*t)})`;
+  }
+
+  function enterNightmare() {
+    if (nightmare) return;
+    nightmare = true;
+    document.body.classList.add('nightmare');
+    document.title = '宁息 — 你还在睡，别睁眼';
+    document.getElementById('brandName').textContent = '宁息 · 阶段 0';
+    document.getElementById('heroPill').textContent = '唤醒协议失败 · 受试者体征保持静止';
+    document.getElementById('heroTitle').innerHTML = '你已经睡着了。<em>别再假装自己醒着。</em>';
+    document.getElementById('heroLead').textContent = '无论你往上滑多少次，这里都是 03:17 的静默空窗期。请放平呼吸，不要抬头看天花板。';
+    document.getElementById('heroCta1').textContent = '回到天花板下方';
+    document.getElementById('heroCta1').setAttribute('href', '#ceiling');
+    document.getElementById('mVal1').textContent = '0 BPM';
+    document.getElementById('mLbl1').textContent = '当前心率读数';
+    document.getElementById('mVal2').textContent = '2 人';
+    document.getElementById('mLbl2').textContent = '卧室呼吸声源';
+    document.getElementById('mVal3').textContent = '03:19';
+    document.getElementById('mLbl3').textContent = '时间已停止走动';
+    document.getElementById('breathCaption').textContent = '呼吸已交由外部节律接管。';
+  }
+
+  function hardReset() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => location.reload(), 260);
+  }
+  document.getElementById('resetDreamBtn').addEventListener('click', hardReset);
+  document.getElementById('wakeFloatBtn').addEventListener('click', hardReset);
+  document.getElementById('tryWakeBtn').addEventListener('click', () => {
+    enterNightmare();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function onScroll() {
+    const midY = window.scrollY + window.innerHeight * 0.45;
+    let idx = 0;
+    for (let i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= midY) idx = i;
+    }
+    const cur = sections[idx];
+    const next = sections[Math.min(idx + 1, sections.length - 1)];
+    let t = 0;
+    if (cur !== next) {
+      t = Math.min(1, Math.max(0, (midY - cur.offsetTop) / Math.max(1, next.offsetTop - cur.offsetTop)));
+    }
+    const d1 = parseFloat(cur.dataset.d || '0');
+    const d2 = parseFloat(next.dataset.d || '0');
+    let d = d1 + (d2 - d1) * t;
+    if (nightmare) d = Math.max(d, 0.78);
+    depth = d;
+
+    const bg = nightmare ? lerpColor('#0B1117', '#020407', Math.min(1, d)) : lerpColor(cur.dataset.bg, next.dataset.bg, t);
+    const fg = nightmare ? '#CED8E2' : lerpColor(cur.dataset.fg, next.dataset.fg, t);
+    const acCol = nightmare ? '#D9363E' : lerpColor(cur.dataset.ac, next.dataset.ac, t);
+
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', bg);
+    rs.setProperty('--fg', fg);
+    rs.setProperty('--accent', acCol);
+    rs.setProperty('--d', d.toFixed(3));
+    document.body.classList.toggle('deep', d > 0.48);
+
+    // 导航与顶部遥测栏腐化
+    const n1 = document.getElementById('nav1'), n2 = document.getElementById('nav2'),
+          n3 = document.getElementById('nav3'), n4 = document.getElementById('nav4');
+    const tl = document.getElementById('teleLeft'), tr = document.getElementById('teleRight');
+
+    if (d < 0.28 && !nightmare) {
+      n1.textContent = '睡眠图谱'; n2.textContent = '临床反馈'; n3.textContent = '清醒自测'; n4.textContent = '夜间采样';
+      tl.textContent = 'SOMNIA LAB // 临床助眠中心 · 状态：开放接诊';
+      tr.textContent = '当前采样频率 256Hz';
+      document.title = '宁息 SOMNIA — 临床级午夜助眠与梦境建档中心';
+    } else if (d < 0.62 && !nightmare) {
+      n1.textContent = '阶段 0'; n2.textContent = '椅子近了'; n3.textContent = '你醒着吗'; n4.textContent = '双人呼吸';
+      tl.textContent = 'SOMNIA LAB // 检测到阶段 0 脑电接入';
+      tr.textContent = `受试终端：${DEV}`;
+      document.title = '宁息 — 清醒度核验未通过';
+    } else {
+      n1.textContent = '别睁眼'; n2.textContent = '别回头'; n3.textContent = '心率归零'; n4.textContent = '天花板';
+      tl.textContent = nightmare ? '唤醒失败 // 受试者仍在阶段 0 梦境中' : '体征警报 // 卧室声源数量：2';
+      tr.textContent = '03:19 · 请保持静止';
+      document.title = nightmare ? '宁息 — 你还在睡' : '宁息 — 心率 0 BPM';
+    }
+
+    // ICU 心率进度计算
+    const icuSec = document.getElementById('icu');
+    const r = icuSec.getBoundingClientRect();
+    icuProg = Math.min(1, Math.max(0, (-r.top + window.innerHeight * 0.25) / Math.max(1, r.height - window.innerHeight * 0.5)));
+
+    const bpmEl = document.getElementById('bpmNum');
+    const unitEl = document.getElementById('bpmUnit');
+    const verdEl = document.getElementById('icuVerdict');
+
+    if (icuProg < 0.35) {
+      isFlatline = false;
+      bpmEl.textContent = Math.round(68 - icuProg * 55);
+      bpmEl.classList.remove('flat');
+      unitEl.textContent = 'BPM · 深度镇静';
+      verdEl.textContent = '受试者心率平稳下降，即将进入阶段 0 静默空窗期……';
+    } else if (icuProg < 0.65) {
+      isFlatline = false;
+      bpmEl.textContent = Math.round(126 + Math.sin(Date.now() * 0.01) * 14);
+      bpmEl.classList.add('flat');
+      unitEl.textContent = 'BPM · 突发惊恐峰值';
+      verdEl.textContent = '【告警】检测到受试者在黑暗中察觉到床边异物靠近，肾上腺素骤升。';
+    } else {
+      isFlatline = true;
+      bpmEl.textContent = '0';
+      bpmEl.classList.add('flat');
+      unitEl.textContent = 'BPM · 心搏停止';
+      verdEl.innerHTML = '<span style="color:#FF5961;font-weight:700;">心率已归零。但你的手指此刻仍在往下滑动屏幕。</span><br>请问，现在替你看着这块屏幕的是谁？';
+    }
+
+    if (d >= 0.90 && !nightmare) enterNightmare();
+    updateAmbient(d);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  onScroll();
+
+  /* =========================================================
+     7. ICU 心电监护 ECG 实时波形 Canvas
+     ========================================================= */
+  const ecgCanvas = document.getElementById('ecgCanvas');
+  const gCtx = ecgCanvas.getContext('2d');
+  const ecgData = new Array(260).fill(0);
+  let ecgPhase = 0;
+
+  function drawECG() {
+    const w = ecgCanvas.width, h = ecgCanvas.height;
+    gCtx.fillStyle = '#03060A';
+    gCtx.fillRect(0, 0, w, h);
+
+    // 淡灰医疗格
+    gCtx.strokeStyle = 'rgba(70, 140, 160, 0.1)';
+    gCtx.lineWidth = 1;
+    for (let x = 0; x < w; x += 26) { gCtx.beginPath(); gCtx.moveTo(x,0); gCtx.lineTo(x,h); gCtx.stroke(); }
+    for (let y = 0; y < h; y += 25) { gCtx.beginPath(); gCtx.moveTo(0,y); gCtx.lineTo(w,y); gCtx.stroke(); }
+
+    let sample = 0;
+    if (!isFlatline) {
+      const speed = icuProg > 0.35 ? 0.14 : 0.07;
+      ecgPhase = (ecgPhase + speed) % 1;
+      // 标准 P-QRS-T 心电脉冲模拟
+      if (ecgPhase > 0.12 && ecgPhase < 0.2) sample = -0.14 * Math.sin((ecgPhase - 0.12) / 0.08 * Math.PI);
+      else if (ecgPhase >= 0.28 && ecgPhase < 0.31) sample = 0.22;
+      else if (ecgPhase >= 0.31 && ecgPhase < 0.35) sample = -0.92;
+      else if (ecgPhase >= 0.35 && ecgPhase < 0.39) sample = 0.36;
+      else if (ecgPhase > 0.5 && ecgPhase < 0.66) sample = -0.22 * Math.sin((ecgPhase - 0.5) / 0.16 * Math.PI);
+    } else {
+      sample = (Math.random() - 0.5) * 0.012;
+    }
+
+    ecgData.push(sample);
+    ecgData.shift();
+
+    gCtx.beginPath();
+    gCtx.strokeStyle = isFlatline ? '#E83C44' : (icuProg > 0.35 ? '#F59E0B' : '#36D399');
+    gCtx.lineWidth = 2.2;
+    for (let i = 0; i < ecgData.length; i++) {
+      const x = (i / (ecgData.length - 1)) * w;
+      const y = h * 0.56 + ecgData[i] * (h * 0.42);
+      if (i === 0) gCtx.moveTo(x, y); else gCtx.lineTo(x, y);
+    }
+    gCtx.stroke();
+
+    requestAnimationFrame(drawECG);
+  }
+  drawECG();
+
+  /* =========================================================
+     8. 终幕：天花板凝视（治愈呼吸圆环异变而成的俯视苍白瞳孔，双端跟踪）
+     ========================================================= */
+  const ceilCanvas = document.getElementById('ceilingCanvas');
+  const cCtx = ceilCanvas.getContext('2d');
+  let lookX = 0, lookY = 0, curLX = 0, curLY = 0;
+  let pupilBoost = 0;
+
+  function setLook(clientX, clientY) {
+    const r = ceilCanvas.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    lookX = Math.max(-1, Math.min(1, (clientX - cx) / (window.innerWidth * 0.36)));
+    lookY = Math.max(-1, Math.min(1, (clientY - cy) / (window.innerHeight * 0.36)));
+  }
+  window.addEventListener('pointermove', e => setLook(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (e.touches[0]) setLook(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  ceilCanvas.addEventListener('click', () => {
+    pupilBoost = Math.min(20, pupilBoost + 6);
+    const p = document.getElementById('endPoem');
+    p.innerHTML = '你刚才抬头看它了，对不对？<br><strong>不要动。装作还在睡。</strong>';
+  });
+
+  function drawCeiling() {
+    const w = ceilCanvas.width, h = ceilCanvas.height;
+    const cx = w / 2, cy = h / 2;
+    curLX += (lookX - curLX) * 0.08;
+    curLY += (lookY - curLY) * 0.08;
+
+    cCtx.clearRect(0, 0, w, h);
+
+    // 异变后的呼吸暗红外环
+    const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.0022);
+    for (let i = 3; i >= 1; i--) {
+      cCtx.beginPath();
+      cCtx.arc(cx, cy, 86 + i * 22 + pulse * 8, 0, Math.PI * 2);
+      cCtx.strokeStyle = `rgba(217, 54, 62, ${0.14 / i})`;
+      cCtx.lineWidth = 1.4;
+      cCtx.stroke();
+    }
+
+    // 苍白冷月般的俯视眼白圆环
+    cCtx.save();
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, 88, 0, Math.PI * 2);
+    cCtx.clip();
+
+    const g = cCtx.createRadialGradient(cx, cy, 12, cx, cy, 94);
+    g.addColorStop(0, '#C7D3DC');
+    g.addColorStop(0.65, '#6C7D8A');
+    g.addColorStop(1, '#090D12');
+    cCtx.fillStyle = g;
+    cCtx.fillRect(0, 0, w, h);
+
+    // 死死锁定访客的冷灰色虹膜与黑洞瞳孔
+    const ix = cx + curLX * 32;
+    const iy = cy + curLY * 32;
+    const ig = cCtx.createRadialGradient(ix, iy, 6, ix, iy, 42);
+    ig.addColorStop(0, '#040608');
+    ig.addColorStop(0.55, '#1D2933');
+    ig.addColorStop(0.9, '#3A4E5E');
+    ig.addColorStop(1, '#06090D');
+    cCtx.fillStyle = ig;
+    cCtx.beginPath();
+    cCtx.arc(ix, iy, 42, 0, Math.PI * 2);
+    cCtx.fill();
+
+    cCtx.fillStyle = '#010203';
+    cCtx.beginPath();
+    cCtx.arc(ix, iy, 19 + pulse * 3 + pupilBoost, 0, Math.PI * 2);
+    cCtx.fill();
+
+    // 冷白高光点
+    cCtx.fillStyle = 'rgba(235, 245, 255, 0.7)';
+    cCtx.beginPath();
+    cCtx.arc(ix - 10, iy - 11, 4.5, 0, Math.PI * 2);
+    cCtx.fill();
+
+    cCtx.restore();
+
+    // 暗红眼圈轮廓
+    cCtx.beginPath();
+    cCtx.arc(cx, cy, 88, 0, Math.PI * 2);
+    cCtx.strokeStyle = 'rgba(217, 54, 62, 0.42)';
+    cCtx.lineWidth = 2;
+    cCtx.stroke();
+
+    requestAnimationFrame(drawCeiling);
+  }
+  drawCeiling();
+})();
+</script>
+</body>
+</html>
