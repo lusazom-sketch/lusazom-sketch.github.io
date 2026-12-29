@@ -1,20 +1,14 @@
-/* ============================================================
-   LIMESTONE × APHRODITE ARCHIVE — Classical Museum Edition
-   Warm Limestone (#EFE8DA) × Carved Ink (#1C1916) × IKB (#002FA7)
-   ============================================================ */
-
 :root {
-  --stone: #efe8da;        /* 主体：暖石灰岩 / 典籍棉纸 */
-  --stone-deep: #e6ddcc;   /* 微沉石灰岩（馆藏目录区） */
-  --stone-hover: #e0d6c2;  /* 悬停微凹石面 */
-  --ink: #1c1916;          /* 主雕墨色 */
+  --stone: #efe8da;
+  --stone-deep: #e6ddcc;
+  --stone-hover: #e0d6c2;
+  --ink: #1c1916;
   --ink-muted: rgba(28, 25, 22, 0.64);
   --ink-soft: rgba(28, 25, 22, 0.42);
   --ink-rule: rgba(28, 25, 22, 0.18);
-  --accent-ikb: #002fa7;   /* 小巧思：极克制的克莱因蓝书签/藏书印 */
+  --accent-ikb: #002fa7;
   --accent-ikb-soft: rgba(0, 47, 167, 0.14);
 
-  /* 兼容旧变量别名 */
   --ikb: var(--ink);
   --white: var(--stone);
   --ikb-muted: var(--ink-muted);
@@ -56,7 +50,7 @@ body {
   font-family: var(--font-body);
   line-height: 1.7;
   overflow-x: hidden;
-  /* 极其细腻的哑光石灰岩纸面颗粒感（纯 CSS，零外图） */
+
   background-image:
     radial-gradient(rgba(28, 25, 22, 0.025) 0.7px, transparent 0.7px);
   background-size: 6px 6px;
@@ -85,9 +79,6 @@ a {
   text-transform: uppercase;
 }
 
-/* ============================================================
-   顶部典籍馆导航栏
-   ============================================================ */
 .site-header {
   position: fixed;
   top: 0;
@@ -123,7 +114,6 @@ a {
   letter-spacing: 0.18em;
 }
 
-/* 藏书印小方章：全站最标志性的克莱因蓝点睛 */
 .brand-mark {
   width: 10px;
   height: 10px;
@@ -167,9 +157,6 @@ a {
   transform: scaleX(1);
 }
 
-/* ============================================================
-   BAND 01: 暖石灰岩首屏 × 右侧阿芙罗狄忒浮雕退景
-   ============================================================ */
 .band-blue {
   position: relative;
   background-color: var(--stone);
@@ -178,7 +165,6 @@ a {
   border-bottom: 1px solid var(--ink-rule);
 }
 
-/* 非重要区域：阿芙罗狄忒古典浮雕安静退在右侧背景 */
 .hero-sculpture {
   position: absolute;
   right: clamp(-140px, -6vw, -20px);
@@ -193,7 +179,6 @@ a {
   mix-blend-mode: multiply;
 }
 
-/* 极克制的互动暗纹 Canvas：平时若隐若现，鼠标划过泛起一点青金石克莱因蓝涟漪 */
 .wave-canvas {
   position: absolute;
   inset: 0;
@@ -205,7 +190,6 @@ a {
   opacity: 0.36;
 }
 
-/* 左侧轻柔雾化，保证主标题与雕像层次分明 */
 .hero-vignette {
   position: absolute;
   inset: 0;
@@ -231,7 +215,6 @@ a {
   padding-bottom: clamp(40px, 6vh, 68px);
 }
 
-/* 古罗马典籍双细线页眉 */
 .hero-top {
   display: flex;
   justify-content: space-between;
@@ -273,7 +256,6 @@ a {
   border-top: 1px solid var(--ink-rule);
 }
 
-/* 左侧 2px 克莱因蓝书签竖线小巧思 */
 .hero-statement {
   font-size: clamp(0.98rem, 1.32vw, 1.14rem);
   line-height: 1.8;
@@ -326,9 +308,6 @@ a {
   color: var(--accent-ikb);
 }
 
-/* ============================================================
-   BAND 02: 馆藏目录区（微沉石灰岩 × 盲压雕像淡水印）
-   ============================================================ */
 .band-white {
   position: relative;
   background: var(--stone-deep);
@@ -342,7 +321,6 @@ a {
   z-index: 2;
 }
 
-/* 目录区边缘的淡阿芙罗狄忒水印（绝不干扰文字阅读） */
 .paper-deboss {
   position: absolute;
   right: -8vw;
@@ -361,7 +339,6 @@ a {
   padding-block: clamp(84px, 12vh, 144px);
 }
 
-/* 双线古典铭牌标题栏（底部藏一条 1px 克莱因蓝细签） */
 .section-head {
   display: flex;
   flex-wrap: wrap;
@@ -414,7 +391,6 @@ a {
   background: rgba(0, 47, 167, 0.04);
 }
 
-/* 馆藏铭牌行：平时沉静典籍风，悬停左侧亮起克莱因蓝书签竖边 */
 .works-list {
   display: flex;
   flex-direction: column;
@@ -517,9 +493,6 @@ a {
   transform: translate(2px, -2px);
 }
 
-/* ============================================================
-   BAND 03: 底部尾页（沉稳深石灰岩 × 右侧雕像剪影呼应）
-   ============================================================ */
 .site-footer {
   position: relative;
   background-color: #dfd5c2;
@@ -591,9 +564,6 @@ a {
   vertical-align: middle;
 }
 
-/* ============================================================
-   响应式适配
-   ============================================================ */
 @media (max-width: 960px) {
   .hero-bottom {
     grid-template-columns: 1fr;
